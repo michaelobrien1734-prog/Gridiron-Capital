@@ -5,6 +5,8 @@ import { importLeague } from "@/lib/league/import";
 import { isLeagueId, providerOf } from "@/lib/league/ids";
 import { saveExternalLeague } from "@/lib/league/save-external";
 import { runLeagueModel } from "@/lib/model/run";
+import { prisma } from "@/lib/db";
+import { clientIp, importRateLimited, isPublicSite, leagueCapReached } from "@/lib/public-site";
 import { SleeperError } from "@/lib/sleeper/client";
 import { fetchYahooLeague } from "@/lib/yahoo/league";
 import { YahooError } from "@/lib/yahoo/oauth";
@@ -18,8 +20,22 @@ export async function POST(request: Request) {
     return Response.json({ error: parsed.error.issues[0]?.message ?? "Bad request" }, { status: 400 });
   }
   const leagueId = parsed.data.leagueId;
+  const provider = providerOf(leagueId);
+  if (provider === "yahoo" && isPublicSite()) {
+    return Response.json({ error: "Yahoo import isn't available on the public site." }, { status: 403 });
+  }
+  const existing = await prisma.league.findUnique({ where: { id: leagueId }, select: { name: true, totalRosters: true, lastSyncedAt: true } });
+  // A league refreshed in the last 5 minutes is already current: skip the re-import.
+  if (existing && Date.now() - existing.lastSyncedAt.getTime() < 5 * 60_000) {
+    return Response.json({ leagueId, name: existing.name, rosters: existing.totalRosters, players: 0, recent: true });
+  }
+  if (importRateLimited(clientIp(request))) {
+    return Response.json({ error: "Too many imports. Try again in a little while." }, { status: 429 });
+  }
+  if (!existing && leagueCapReached(await prisma.league.count())) {
+    return Response.json({ error: "The site is at its league limit right now. Try again later." }, { status: 503 });
+  }
   try {
-    const provider = providerOf(leagueId);
     const result =
       provider === "espn"
         ? await saveExternalLeague(await fetchEspnLeague(leagueId))

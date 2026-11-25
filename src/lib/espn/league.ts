@@ -156,7 +156,7 @@ export async function fetchEspnLeague(leagueId: string): Promise<ExternalLeague>
   const year = seasonStartYear(currentNbaSeason()) + 1; // ESPN names seasons by their end year
   const views = ["mSettings", "mTeam", "mRoster", "mMatchupScore", "mStatus"].map((v) => `view=${v}`).join("&");
   const headers: Record<string, string> = { Accept: "application/json" };
-  if (process.env.ESPN_S2 && process.env.ESPN_SWID) headers.Cookie = `espn_s2=${process.env.ESPN_S2}; SWID=${process.env.ESPN_SWID}`;
+  if (process.env.ESPN_S2 && process.env.ESPN_SWID && process.env.PUBLIC_SITE !== "1") headers.Cookie = `espn_s2=${process.env.ESPN_S2}; SWID=${process.env.ESPN_SWID}`;
   const res = await fetch(`${BASE}/${year}/segments/0/leagues/${id}?${views}`, { headers, cache: "no-store" });
   if (res.status === 404) throw new EspnError("League not found on ESPN for this season. Check the league ID.", 404);
   if (res.status === 401 || res.status === 403) {

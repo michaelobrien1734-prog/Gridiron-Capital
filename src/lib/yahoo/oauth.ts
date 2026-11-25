@@ -28,6 +28,7 @@ export class YahooError extends Error {
 }
 
 function credentials() {
+  if (process.env.PUBLIC_SITE === "1") return null; // would share the owner's Yahoo login with everyone
   const id = process.env.YAHOO_CLIENT_ID?.trim();
   const secret = process.env.YAHOO_CLIENT_SECRET?.trim();
   return id && secret ? { id, secret } : null;

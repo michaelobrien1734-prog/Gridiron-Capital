@@ -1,3 +1,4 @@
+import { isPublicSite } from "@/lib/public-site";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -58,7 +59,7 @@ export default function Home() {
 
             <div className="mt-8 max-w-xl rounded-2xl border border-white/10 bg-white/[0.04] p-4 shadow-2xl shadow-orange-950/30 backdrop-blur-md sm:p-5">
               <div className="mb-3 text-sm font-semibold text-zinc-200">Import your league</div>
-              <ImportForm />
+              <ImportForm yahoo={!isPublicSite()} />
               <p className="mt-2 text-xs text-zinc-500">Pick your site, then paste a league ID or link. Read-only: nothing is ever changed in your league.</p>
             </div>
 

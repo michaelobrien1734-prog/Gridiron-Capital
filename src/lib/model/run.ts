@@ -473,6 +473,21 @@ export async function writeSnapshot(profile: string, result: Awaited<ReturnType<
       data: Object.entries(pickCurves).map(([season, vals]) => ({ date, profile, season, values: vals })),
     }),
   ]);
+  await slimOldSnapshots(profile);
+}
+
+/**
+ * Keep storage small: only the latest day's write-ups (comps, role, injury notes) are ever shown,
+ * so older days keep values, ranks and projections (for history and 7/30-day changes) but drop details.
+ * Roughly halves daily growth, which keeps a free hosted database from filling up.
+ */
+export async function slimOldSnapshots(profile: string) {
+  // Opt-in: permanently drops old write-ups, so it only runs when SLIM_SNAPSHOTS=1 is set.
+  if (process.env.SLIM_SNAPSHOTS !== "1") return;
+  const latest = await prisma.valueSnapshot.findFirst({ where: { profile }, orderBy: { date: "desc" }, select: { date: true } });
+  if (!latest) return;
+  await prisma.$executeRaw`UPDATE "ValueSnapshot" SET details = '{}'::jsonb
+    WHERE profile = ${profile} AND date < ${latest.date} AND details <> '{}'::jsonb`;
 }
 
 async function scoringForLeague(l: { scoringType: string; scoringSettings: unknown }, cfg: ModelConfig) {

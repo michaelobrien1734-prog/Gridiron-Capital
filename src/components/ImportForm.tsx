@@ -37,7 +37,7 @@ const PROVIDERS: { key: Provider; label: string; placeholder: string; help: stri
   },
 ];
 
-export function ImportForm() {
+export function ImportForm({ yahoo = true }: { yahoo?: boolean }) {
   const router = useRouter();
   const [provider, setProvider] = useState<Provider>("sleeper");
   const [input, setInput] = useState("");
@@ -109,7 +109,7 @@ export function ImportForm() {
   return (
     <div className="space-y-4">
       <div role="tablist" aria-label="League site" className="inline-flex rounded-full bg-black/40 p-1 ring-1 ring-white/10">
-        {PROVIDERS.map((p) => (
+        {PROVIDERS.filter((p) => yahoo || p.key !== "yahoo").map((p) => (
           <button
             key={p.key}
             type="button"
