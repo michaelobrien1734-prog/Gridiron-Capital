@@ -50,16 +50,16 @@ export interface StockRow {
 }
 
 /** Sparkline with an accessible summary; single series in the validated blue. */
-export function Sparkline({ data, width = 90, height = 24 }: { data: number[]; width?: number; height?: number }) {
-  if (data.length < 2) return <span className="text-[10px] text-zinc-600">—</span>;
+export function Sparkline({ data, width = 90, height = 24, tone }: { data: number[]; width?: number; height?: number; tone?: "up" | "down" }) {
+  if (data.length < 2) return <span className="text-xs text-zinc-600">—</span>;
   const min = Math.min(...data);
   const max = Math.max(...data);
   const span = max - min || 1;
   const pts = data.map((v, i) => `${(i / (data.length - 1)) * width},${height - 2 - ((v - min) / span) * (height - 4)}`).join(" ");
-  const up = data[data.length - 1] >= data[0];
+  const up = tone ? tone === "up" : data[data.length - 1] >= data[0];
   return (
     <svg width={width} height={height} role="img" aria-label={`Value ${data[0].toFixed(1)} → ${data[data.length - 1].toFixed(1)}`}>
-      <polyline points={pts} fill="none" stroke={up ? "#3987e5" : "#e66767"} strokeWidth={1.5} strokeLinejoin="round" />
+      <polyline points={pts} fill="none" stroke={up ? "#22c55e" : "#ef4444"} strokeWidth={1.5} strokeLinejoin="round" />
     </svg>
   );
 }

@@ -89,7 +89,7 @@ export default async function HallOfFamePage({ searchParams }: PageProps<"/hallo
                 <span className="text-xs font-semibold tracking-widest text-amber-300">{s.season} CHAMPION</span>
                 <span className="mt-1 text-2xl" aria-hidden>🏆</span>
                 <span className="mt-1 text-sm font-bold">{rosterName(s.id, s.championRosterId)}</span>
-                <span className="text-[11px] text-zinc-400">def. {rosterName(s.id, s.runnerUpRosterId)}</span>
+                <span className="text-xs text-zinc-400">def. {rosterName(s.id, s.runnerUpRosterId)}</span>
               </li>
             ))}
           </ul>
@@ -126,7 +126,7 @@ export default async function HallOfFamePage({ searchParams }: PageProps<"/hallo
                   <td className="px-3 py-1.5">
                     <Link href={keep({ manager: m.key })} className="font-medium hover:text-orange-400">{by === "manager" ? m.name : label(m.key)}</Link>
                     {by === "manager" && names.get(m.key)?.team && <span className="ml-1 text-xs text-zinc-500">{names.get(m.key)?.team}</span>}
-                    {m.inducted && <span className="ml-2 rounded bg-amber-400 px-1 text-[10px] font-bold text-zinc-950">INDUCTED</span>}
+                    {m.inducted && <span className="ml-2 rounded bg-amber-400 px-1 text-xs font-bold text-zinc-950">INDUCTED</span>}
                   </td>
                   <td className="px-2 py-1.5 text-center font-mono">{m.seasons.length}</td>
                   <td className="px-2 py-1.5 text-center font-mono">{m.titles}</td>

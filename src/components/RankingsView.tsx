@@ -78,7 +78,7 @@ export async function RankingsView({ params }: { params: RankingsParams }) {
         <div aria-hidden className="fcf-grid absolute inset-0 -z-10" />
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.25em] text-orange-300">
+            <p className="text-xs font-semibold uppercase tracking-[0.25em] text-orange-300">
               {mode === "dynasty" ? "Dynasty" : "Redraft"} rankings{view === "rookies" ? " · rookies" : ""}
             </p>
             <h1 className="mt-1 font-[family-name:var(--font-display)] text-5xl uppercase leading-none tracking-tight sm:text-6xl">
@@ -170,7 +170,7 @@ export async function RankingsView({ params }: { params: RankingsParams }) {
 function Group({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-zinc-500">{label}</span>
+      <span className="text-xs font-semibold uppercase tracking-[0.2em] text-zinc-500">{label}</span>
       <div className="flex flex-wrap gap-1 rounded-full bg-black/30 p-1 ring-1 ring-white/5">{children}</div>
     </div>
   );
@@ -201,7 +201,7 @@ function Row({ p, idx, rank, overall, value, maxValue, tierHeader, league }: {
       <tr className={`border-t border-white/5 ${idx % 2 ? "bg-white/[0.015]" : ""}`}>
         <td className="px-3 py-2 font-mono text-zinc-400">
           {rank <= 3 ? <span className={`fcf-medal fcf-medal-${rank}`}>{rank}</span> : <span className="inline-block w-7 text-center">{rank}</span>}
-          {rank !== overall && <span className="ml-1 text-[10px] text-zinc-600">({overall})</span>}
+          {rank !== overall && <span className="ml-1 text-xs text-zinc-600">({overall})</span>}
         </td>
         <td className="px-3 py-2">
           <span className="inline-flex items-center gap-3 align-middle">
@@ -210,20 +210,20 @@ function Row({ p, idx, rank, overall, value, maxValue, tierHeader, league }: {
               <Link href={`/player/${p.sleeperId}${league ? `?league=${league}` : ""}`} className="font-semibold text-zinc-100 hover:text-orange-400">
                 {p.name}
               </Link>
-              {p.isRookie && <span className="ml-2 rounded bg-sky-500/15 px-1 text-[10px] font-semibold text-sky-300 ring-1 ring-sky-500/30">ROOKIE</span>}
-              {p.injuryStatus && <span className="ml-2 rounded bg-red-500/15 px-1 text-[10px] font-semibold uppercase text-red-300 ring-1 ring-red-500/30">{p.injuryStatus}</span>}
+              {p.isRookie && <span className="ml-2 rounded bg-sky-500/15 px-1 text-xs font-semibold text-sky-300 ring-1 ring-sky-500/30">ROOKIE</span>}
+              {p.injuryStatus && <span className="ml-2 rounded bg-red-500/15 px-1 text-xs font-semibold uppercase text-red-300 ring-1 ring-red-500/30">{p.injuryStatus}</span>}
             </span>
           </span>
         </td>
         <td className="px-3 py-2 whitespace-nowrap">
           <span className={`fcf-pos fcf-pos-${p.position}`}>{p.position}</span>
           {p.positions.filter((x) => x !== p.position).length > 0 && (
-            <span className="ml-1 text-[10px] text-zinc-500">/{p.positions.filter((x) => x !== p.position).join("/")}</span>
+            <span className="ml-1 text-xs text-zinc-500">/{p.positions.filter((x) => x !== p.position).join("/")}</span>
           )}
         </td>
         <td className="px-3 py-2">
           {team ? (
-            <span className="inline-block min-w-[2.6rem] rounded-md px-1.5 py-0.5 text-center text-[11px] font-bold text-white" style={{ background: team.color, boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.15)" }}>
+            <span className="inline-block min-w-[2.6rem] rounded-md px-1.5 py-0.5 text-center text-xs font-bold text-white" style={{ background: team.color, boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.15)" }}>
               {team.abbr}
             </span>
           ) : (

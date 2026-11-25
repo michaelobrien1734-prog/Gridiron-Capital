@@ -152,7 +152,7 @@ export default async function SimulatorPage({ searchParams }: PageProps<"/simula
                   <td className="px-3 py-1.5 font-medium">{t.name}</td>
                   {t.finish.map((p, i) => (
                     <td key={i} className="px-1 py-1 text-center">
-                      <div className="rounded py-0.5 font-mono text-[11px] text-zinc-50" style={{ backgroundColor: p > 0.005 ? `rgba(57,135,229,${0.1 + 0.8 * Math.min(1, p / 0.5)})` : "transparent" }}>
+                      <div className="rounded py-0.5 font-mono text-xs text-zinc-50" style={{ backgroundColor: p > 0.005 ? `rgba(57,135,229,${0.1 + 0.8 * Math.min(1, p / 0.5)})` : "transparent" }}>
                         {p > 0.005 ? `${Math.round(p * 100)}%` : p > 0 ? "<1%" : "—"}
                       </div>
                     </td>

@@ -155,7 +155,7 @@ async function TopFive() {
                 </span>
                 <span className="text-right">
                   <span className="block font-mono text-lg font-bold text-white">{(p.dynastyValue / 100).toFixed(1)}</span>
-                  <span className="text-[10px] uppercase tracking-wider text-zinc-500">value</span>
+                  <span className="text-xs uppercase tracking-wider text-zinc-500">value</span>
                 </span>
               </Link>
             </li>

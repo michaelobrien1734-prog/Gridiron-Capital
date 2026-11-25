@@ -59,7 +59,7 @@ export function OutlookKey({ teams }: { teams: number }) {
           ))}
         </tbody>
       </table>
-      <p className="mt-2 text-[11px] text-zinc-500">
+      <p className="mt-2 text-xs text-zinc-500">
         GOAT = #1 in both. Elite Rebuilder = #1 Future with a bottom-half Current rank. &quot;Top half&quot; and &quot;Bottom half&quot; exclude the top 2 and bottom 2.
       </p>
     </div>

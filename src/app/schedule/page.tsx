@@ -99,11 +99,11 @@ export default async function SchedulePage({ searchParams }: PageProps<"/schedul
               <div key={t.rosterId} className="fcf-card p-3">
                 <div className="font-semibold">{t.name}</div>
                 <dl className="mt-2 grid grid-cols-4 gap-2 text-center">
-                  <div><dt className="text-[11px] text-zinc-400">Games</dt><dd className="text-xl font-semibold tabular-nums">{t.totalGames}</dd></div>
-                  <div><dt className="text-[11px] text-zinc-400">{lockIn ? "Starters playing" : "Usable starts"}</dt><dd className="text-xl font-semibold tabular-nums">{t.totalStarts}</dd></div>
-                  <div><dt className="text-[11px] text-zinc-400">{lockIn ? "Benched w/ games" : "Wasted"}</dt><dd className="text-xl font-semibold tabular-nums">{t.wasted}</dd></div>
+                  <div><dt className="text-xs text-zinc-400">Games</dt><dd className="text-xl font-semibold tabular-nums">{t.totalGames}</dd></div>
+                  <div><dt className="text-xs text-zinc-400">{lockIn ? "Starters playing" : "Usable starts"}</dt><dd className="text-xl font-semibold tabular-nums">{t.totalStarts}</dd></div>
+                  <div><dt className="text-xs text-zinc-400">{lockIn ? "Benched w/ games" : "Wasted"}</dt><dd className="text-xl font-semibold tabular-nums">{t.wasted}</dd></div>
                   <div>
-                    <dt className="text-[11px] text-zinc-400">{points ? "Proj. points" : "Proj. FP (default)"}</dt>
+                    <dt className="text-xs text-zinc-400">{points ? "Proj. points" : "Proj. FP (default)"}</dt>
                     <dd className="text-xl font-semibold tabular-nums">{Math.round(t.projected)}</dd>
                   </div>
                 </dl>
@@ -119,7 +119,7 @@ export default async function SchedulePage({ searchParams }: PageProps<"/schedul
                   <th className="px-3 py-2 text-left">Player</th>
                   {week.days.map((d) => (
                     <th key={d} className={`px-2 py-2 text-center ${d === today ? "text-orange-300" : ""}`}>
-                      {dayLabel(d)}{offs.has(d) && <span className="block text-[10px] text-emerald-400">off-night</span>}
+                      {dayLabel(d)}{offs.has(d) && <span className="block text-xs text-emerald-400">off-night</span>}
                     </th>
                   ))}
                   <th className="px-2 py-2 text-center">Starts</th>
@@ -202,7 +202,7 @@ export default async function SchedulePage({ searchParams }: PageProps<"/schedul
                 <tr>
                   <th className="px-3 py-2 text-left">Player</th>
                   {view.playoff.weeks.map((w) => (
-                    <th key={w.week} className="px-3 py-2 text-center">Week {w.week}<span className="block text-[10px]">{dayLabel(w.start)}</span></th>
+                    <th key={w.week} className="px-3 py-2 text-center">Week {w.week}<span className="block text-xs">{dayLabel(w.start)}</span></th>
                   ))}
                 </tr>
               </thead>
@@ -238,7 +238,7 @@ export default async function SchedulePage({ searchParams }: PageProps<"/schedul
                 {week.days.map((d) => (
                   <th key={d} className="px-2 py-2 text-center">
                     {dayLabel(d)}
-                    <span className={`block text-[10px] ${offs.has(d) ? "text-emerald-400" : ""}`}>
+                    <span className={`block text-xs ${offs.has(d) ? "text-emerald-400" : ""}`}>
                       {schedule.perDay.get(d) ?? 0} games{offs.has(d) ? " · off-night" : ""}
                     </span>
                   </th>
@@ -258,7 +258,7 @@ export default async function SchedulePage({ searchParams }: PageProps<"/schedul
                         <td key={d} className="px-2 py-1 text-center">
                           {days.has(d) ? (
                             <span className={offs.has(d) ? "text-emerald-400" : "text-sky-400"} title={b2b.has(d) ? "Second night of a back-to-back" : undefined}>
-                              ●{b2b.has(d) && <sup className="text-[9px] text-amber-400">B2B</sup>}
+                              ●{b2b.has(d) && <sup className="text-xs text-amber-400">B2B</sup>}
                             </span>
                           ) : (
                             <span className="text-zinc-700">·</span>
@@ -293,7 +293,7 @@ export default async function SchedulePage({ searchParams }: PageProps<"/schedul
                       <div className="rounded py-0.5 font-mono font-semibold text-zinc-50" style={heat(w.games)}
                         title={`${w.games} games · ${w.b2b} back-to-back · ${w.offNight} off-night games`}>
                         {w.games}
-                        {w.offNight > 0 && <span className="ml-0.5 text-[9px] text-emerald-300">+{w.offNight}</span>}
+                        {w.offNight > 0 && <span className="ml-0.5 text-xs text-emerald-300">+{w.offNight}</span>}
                       </div>
                     </td>
                   ))}

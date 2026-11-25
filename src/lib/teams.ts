@@ -53,3 +53,22 @@ export function teamLogoUrl(team: string | null | undefined): string | null {
   const t = teamInfo(team);
   return t ? `https://cdn.nba.com/logos/nba/${t.id}/primary/L/logo.svg` : null;
 }
+
+/**
+ * Bright, chart-safe version of each team's signature color (visible as a line/bar on the dark
+ * #09090b chart surface). Free agents and unknown teams get neutral gray.
+ */
+const CHART_COLORS: Record<string, string> = {
+  ATL: "#E8474C", BOS: "#2DB563", BKN: "#D4D4D8", CHA: "#1FB5C4", CHI: "#E8364F",
+  CLE: "#D0507A", DAL: "#3A8EE0", DEN: "#FEC524", DET: "#E8364F", GSW: "#FFC72C",
+  HOU: "#E8364F", IND: "#FDBB30", LAC: "#3A8EE0", LAL: "#9B6FD6", MEM: "#7D9BD1",
+  MIA: "#E0304F", MIL: "#2FA862", MIN: "#4A93DB", NOP: "#C9A86A", NYK: "#F58426",
+  OKC: "#2F9BE8", ORL: "#2F95E3", PHI: "#3A85E0", PHX: "#F06A2A", POR: "#E8474C",
+  SAC: "#9B6FD6", SAS: "#C4CED4", TOR: "#E8364F", UTA: "#9B6FD6", WAS: "#E8475C",
+};
+export const FREE_AGENT_CHART_COLOR = "#A1A1AA";
+
+export function teamChartColor(team: string | null | undefined): string {
+  const t = teamInfo(team);
+  return (t && CHART_COLORS[t.abbr]) ?? FREE_AGENT_CHART_COLOR;
+}

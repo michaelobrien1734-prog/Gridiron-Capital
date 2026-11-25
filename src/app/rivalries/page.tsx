@@ -94,8 +94,8 @@ export default async function RivalriesPage({ searchParams }: PageProps<"/rivalr
                   <span className={m.winner === "b" ? "font-bold text-zinc-50" : "text-zinc-400"}>{m.bPts.toFixed(1)}</span>
                 </span>{" "}
                 <span className="text-zinc-300">{m.winner === "tie" ? "tie" : `${label(m.winner === "a" ? detail.a : detail.b)} by ${m.margin.toFixed(1)}`}</span>
-                {m.upset && <span className="ml-2 rounded bg-amber-400 px-1 text-[10px] font-bold text-zinc-950">UPSET</span>}
-                {detail.closest === m && <span className="ml-2 rounded bg-sky-500/20 px-1 text-[10px] font-bold text-sky-300">CLOSEST</span>}
+                {m.upset && <span className="ml-2 rounded bg-amber-400 px-1 text-xs font-bold text-zinc-950">UPSET</span>}
+                {detail.closest === m && <span className="ml-2 rounded bg-sky-500/20 px-1 text-xs font-bold text-sky-300">CLOSEST</span>}
               </li>
             ))}
           </ol>

@@ -13,7 +13,7 @@ const SLOT_LABEL: Record<TeamPlayer["slot"], string> = { STARTER: "ST", BENCH: "
 export function PlayerRow({ p, leagueId }: { p: TeamPlayer; leagueId?: string }) {
   return (
     <li className="flex items-center gap-2 py-1 text-sm">
-      <span className={`w-7 shrink-0 rounded px-1 text-center text-[10px] font-semibold ${SLOT_BADGE[p.slot]}`}>
+      <span className={`w-7 shrink-0 rounded px-1 text-center text-xs font-semibold ${SLOT_BADGE[p.slot]}`}>
         {SLOT_LABEL[p.slot]}
       </span>
       <PlayerAvatar sleeperId={p.sleeperId} nbaId={p.nbaId} name={p.name} team={p.team} size={24} />
@@ -21,7 +21,7 @@ export function PlayerRow({ p, leagueId }: { p: TeamPlayer; leagueId?: string })
         {p.name}
       </Link>
       {p.injuryStatus && (
-        <span className="text-[10px] font-semibold uppercase text-red-400">{p.injuryStatus}</span>
+        <span className="text-xs font-semibold uppercase text-red-400">{p.injuryStatus}</span>
       )}
       <span className="ml-auto shrink-0 font-mono text-xs text-zinc-400">
         <span className="text-zinc-200">{p.position}</span> · {p.team ?? "FA"} · {p.age ?? "?"}

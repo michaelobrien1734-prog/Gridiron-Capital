@@ -5,6 +5,7 @@ import { connection } from "next/server";
 import { ChangeText, Sparkline, WatchButton, WatchlistView } from "@/components/market";
 import { OutlookBadge } from "@/components/OutlookBadge";
 import { PlayerAvatar } from "@/components/PlayerAvatar";
+import { TeamLogo } from "@/components/TeamLogo";
 import { prisma } from "@/lib/db";
 import { marketBoard, observedTrades, portfolios } from "@/lib/market/service";
 import { resolveProfile } from "@/lib/values/queries";
@@ -23,22 +24,28 @@ const TABS = [
 
 type Stock = NonNullable<Awaited<ReturnType<typeof marketBoard>>>["stocks"][number];
 
-function StockLine({ s, q, window }: { s: Stock; q: string; window: 7 | 30 }) {
+function StockLine({ s, q, window, tone }: { s: Stock; q: string; window: 7 | 30; tone?: "up" | "down" }) {
   const ch = window === 7 ? s.change7 : s.change30;
+  const toneText = tone === "up" ? "text-emerald-400" : tone === "down" ? "text-red-400" : "text-zinc-100";
+  const chip = tone === "up" ? "bg-emerald-500/15 text-emerald-300" : tone === "down" ? "bg-red-500/15 text-red-300" : "bg-white/5";
   return (
-    <li className="flex items-center gap-2 px-3 py-2 text-sm">
+    <li className="flex items-center gap-3 px-4 py-3.5">
       <WatchButton id={s.sleeperId} name={s.name} />
-      <PlayerAvatar sleeperId={s.sleeperId} nbaId={s.nbaId} name={s.name} team={s.team} size={28} />
+      <PlayerAvatar sleeperId={s.sleeperId} nbaId={s.nbaId} name={s.name} team={s.team} size={48} />
       <div className="min-w-0 flex-1">
-        <Link href={`/player/${s.sleeperId}${q}`} className="block truncate font-medium hover:text-orange-400">{s.name}</Link>
-        <span className="block truncate text-xs text-zinc-500">
-          {s.position} · {s.team ?? "FA"} · {s.age ?? "?"}
-          {s.drivers[0] && ` · ${s.drivers[0].text}`}
+        <Link href={`/player/${s.sleeperId}${q}`} className={`block truncate text-lg font-bold hover:underline ${toneText}`}>{s.name}</Link>
+        <span className="mt-0.5 flex flex-wrap items-center gap-2 text-sm text-zinc-400">
+          <span>{s.position}</span>
+          <TeamLogo team={s.team} size={16} />
+          <span>· age {s.age ?? "?"}</span>
         </span>
+        {s.drivers[0] && <span className="mt-0.5 block text-sm text-zinc-400">{s.drivers[0].text}</span>}
       </div>
-      <Sparkline data={s.spark} />
-      <span className="w-11 text-right font-mono font-semibold">{s.price.toFixed(1)}</span>
-      <span className="w-14 text-right font-mono text-xs"><ChangeText abs={ch?.abs} /></span>
+      <Sparkline data={s.spark} tone={tone} />
+      <div className="w-20 text-right">
+        <div className="font-mono text-lg font-bold text-zinc-50">{s.price.toFixed(1)}</div>
+        <span className={`inline-block rounded-md px-1.5 py-0.5 font-mono text-sm font-semibold ${chip}`}><ChangeText abs={ch?.abs} /></span>
+      </div>
     </li>
   );
 }
@@ -95,12 +102,12 @@ export default async function MarketPage({ searchParams }: PageProps<"/market">)
       </div>
 
       {tab === "movers" && (
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className="grid gap-6 lg:grid-cols-2">
           {[["Risers", risers], ["Fallers", fallers]].map(([title, list]) => (
             <section key={title as string} aria-labelledby={`h-${title}`}>
-              <h2 id={`h-${title}`} className="fcf-h2">{title as string} · last {window} days</h2>
+              <h2 id={`h-${title}`} className={`fcf-h2 ${title === "Risers" ? "!text-emerald-400" : "!text-red-400"}`}>{title === "Risers" ? "▲" : "▼"} {title as string} · last {window} days</h2>
               <ul className="divide-y divide-zinc-800 fcf-card">
-                {(list as Stock[]).map((s) => <StockLine key={s.sleeperId} s={s} q={q} window={window} />)}
+                {(list as Stock[]).map((s) => <StockLine key={s.sleeperId} s={s} q={q} window={window} tone={title === "Risers" ? "up" : "down"} />)}
                 {!(list as Stock[]).length && <li className="px-3 py-2 text-sm text-zinc-500">No moves yet.</li>}
               </ul>
             </section>
@@ -118,15 +125,15 @@ export default async function MarketPage({ searchParams }: PageProps<"/market">)
                 <p className="mb-2 text-xs text-zinc-500">Model signal from the last 30 days of value changes. An estimate, not a market price.</p>
                 <ul className="divide-y divide-zinc-800 fcf-card">
                   {list.map((s) => (
-                    <li key={s.sleeperId} className="px-3 py-2 text-sm">
+                    <li key={s.sleeperId} className="px-4 py-3.5">
                       <div className="flex items-center gap-2">
                         <WatchButton id={s.sleeperId} name={s.name} />
-                        <PlayerAvatar sleeperId={s.sleeperId} nbaId={s.nbaId} name={s.name} team={s.team} size={26} />
+                        <PlayerAvatar sleeperId={s.sleeperId} nbaId={s.nbaId} name={s.name} team={s.team} size={44} />
                         <Link href={`/player/${s.sleeperId}${q}`} className="min-w-0 flex-1 truncate font-medium hover:text-orange-400">{s.name}</Link>
                         <span className="font-mono font-semibold">{s.price.toFixed(1)}</span>
                         <span className="w-14 text-right font-mono text-xs"><ChangeText abs={s.change30?.abs} /></span>
                       </div>
-                      <p className={`mt-1 text-xs ${kind === "buy-low" ? "text-emerald-300" : "text-amber-300"}`}>{s.signal!.reason}</p>
+                      <p className={`mt-2 text-base ${kind === "buy-low" ? "text-emerald-300" : "text-amber-300"}`}>{s.signal!.reason}</p>
                     </li>
                   ))}
                   {!list.length && <li className="px-3 py-2 text-sm text-zinc-500">None right now.</li>}

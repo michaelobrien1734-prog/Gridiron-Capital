@@ -84,7 +84,7 @@ function RosterDropdown({ team, leagueId, teams }: { team: LeagueTeam; leagueId:
                     </span>
                     <Link href={`/player/${p.sleeperId}?league=${leagueId}`} className="min-w-0 flex-1 truncate py-2 text-sm hover:text-orange-300">
                       {p.name}
-                      {p.injuryStatus && <span className="ml-1 text-[10px] font-semibold text-red-400">{p.injuryStatus}</span>}
+                      {p.injuryStatus && <span className="ml-1 text-xs font-semibold text-red-400">{p.injuryStatus}</span>}
                     </Link>
                     <span className="w-12 border-l border-white/5 py-2 text-center font-mono text-sm text-zinc-200" title="Overall rank">{p.rank ?? "—"}</span>
                     <span className={`w-12 py-2 text-center font-mono text-sm font-semibold ${posRankStyle(p.posRank, teams)}`} title={`Rank among ${pos}s`}>
@@ -182,7 +182,7 @@ export function PowerRankings({ leagueId, teams }: { leagueId: string; teams: Le
                   })}
                   <td className="px-3 py-1.5 text-right font-mono tabular-nums">
                     {t.totalValue.toLocaleString()}
-                    <div className="text-[10px] text-zinc-500">{t.playerValue.toLocaleString()} + {t.pickValue.toLocaleString()} picks</div>
+                    <div className="text-xs text-zinc-500">{t.playerValue.toLocaleString()} + {t.pickValue.toLocaleString()} picks</div>
                   </td>
                 </tr>
                 {isOpen && (

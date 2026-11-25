@@ -3,8 +3,10 @@ import { notFound } from "next/navigation";
 import { BarChart, LineBandChart } from "@/components/charts";
 import { PlayerAvatar } from "@/components/PlayerAvatar";
 import { PlayerHero } from "@/components/PlayerHero";
+import { TeamLogo } from "@/components/TeamLogo";
 import { getPlayerPage, type SeasonLine } from "@/lib/values/player";
 import { resolveProfile } from "@/lib/values/queries";
+import { teamChartColor } from "@/lib/teams";
 
 const f1 = (n: number) => n.toFixed(1);
 const pct = (n: number | null) => (n == null ? "—" : `${(n * 100).toFixed(1)}`);
@@ -45,7 +47,7 @@ function StatsTable({ rows, per36 }: { rows: SeasonLine[]; per36: boolean }) {
           {rows.map((s) => (
             <tr key={s.season} className="border-t border-zinc-800/70 text-right">
               <td className="py-1 text-left">{s.season}</td>
-              <td className="text-left text-zinc-400">{s.team}</td>
+              <td className="text-left text-zinc-300"><TeamLogo team={s.team} /></td>
               <td>{s.gp}</td>
               <td>{per36 ? "36.0" : f1(s.gp ? s.min / s.gp : 0)}</td>
               <td>{f1(norm(s.pts, s))}</td><td>{f1(norm(s.reb, s))}</td><td>{f1(norm(s.ast, s))}</td>
@@ -69,6 +71,8 @@ export default async function PlayerPage({ params, searchParams }: PageProps<"/p
   const data = await getPlayerPage(id, profile);
   if (!data) notFound();
   const { player, snapshot, seasonLines, gameLog, history, comps, insights, rosteredBy } = data;
+  // Charts wear the player's team color (gray for free agents).
+  const teamColor = teamChartColor(player.team);
   const q = profile === "default" ? "" : `?league=${profile}`;
 
   const draft = player.draftYear
@@ -156,10 +160,10 @@ export default async function PlayerPage({ params, searchParams }: PageProps<"/p
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Card title="Fantasy points per game by season">
-          <BarChart data={fpgBySeason} label="Fantasy points per game by season" />
+          <BarChart data={fpgBySeason} color={teamColor} label="Fantasy points per game by season" />
         </Card>
         <Card title="5-year projection (FP/G, with low–high range)">
-          {projData.length ? <LineBandChart data={projData} label="Five-year fantasy points per game projection" /> : <p className="text-sm text-zinc-500">No projection.</p>}
+          {projData.length ? <LineBandChart data={projData} color={teamColor} label="Five-year fantasy points per game projection" /> : <p className="text-sm text-zinc-500">No projection.</p>}
         </Card>
       </div>
 
@@ -253,7 +257,7 @@ export default async function PlayerPage({ params, searchParams }: PageProps<"/p
         <Card title="Dynasty stock price history (0–100)">
           {history.length >= 2 ? (
             <>
-              <LineBandChart data={history.map((h) => ({ label: h.date.slice(5), mid: h.value / 100 }))} showBand={false}
+              <LineBandChart data={history.map((h) => ({ label: h.date.slice(5), mid: h.value / 100 }))} showBand={false} color={teamColor}
                 format="fixed1" label="Dynasty value history, 0 to 100" />
               <p className="mt-1 text-xs text-zinc-500">
                 Overall rank #{history[0].rank} → #{history[history.length - 1].rank}.

@@ -3,11 +3,12 @@
 /**
  * Small single-series SVG charts with hover tooltips.
  * Single series => no legend; the card title names the series.
- * Colors: validated dark-mode series-1 blue on the zinc-950 surface; text uses text tokens.
+ * Color: the player's team color (passed in), validated >= 3:1 against the dark chart surface;
+ * defaults to series-1 blue. Text uses text tokens, never the series color.
  */
 import { useState } from "react";
 
-const SERIES = "#3987e5";
+const DEFAULT_SERIES = "#3987e5";
 const GRID = "#27272a";
 const AXIS_TEXT = "#a1a1aa";
 
@@ -66,10 +67,12 @@ function Frame({ ticks, y, children, label }: { ticks: number[]; y: (v: number) 
 }
 
 /** Vertical bars, e.g. fantasy points per game by season. */
-export function BarChart({ data, label, format: fmt = "fixed1" }: {
+export function BarChart({ data, label, format: fmt = "fixed1", color: SERIES = DEFAULT_SERIES }: {
   data: { label: string; value: number }[];
   label: string;
   format?: ValueFormat;
+  /** Series color, e.g. the player's team color. */
+  color?: string;
 }) {
   const format = FORMATS[fmt];
   const [hover, setHover] = useState<number | null>(null);
@@ -115,9 +118,11 @@ export function BarChart({ data, label, format: fmt = "fixed1" }: {
 }
 
 /** Line with an optional low/high band, e.g. Y1–Y5 projection. */
-export function LineBandChart({ data, label, invert = false, format: fmt = "fixed1", showBand = true }: {
+export function LineBandChart({ data, label, invert = false, format: fmt = "fixed1", showBand = true, color: SERIES = DEFAULT_SERIES }: {
   data: { label: string; mid: number; low?: number; high?: number }[];
   label: string;
+  /** Series color, e.g. the player's team color. */
+  color?: string;
   invert?: boolean; // ranks: 1 at the top
   format?: ValueFormat;
   showBand?: boolean;

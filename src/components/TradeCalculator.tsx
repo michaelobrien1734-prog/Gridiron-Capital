@@ -11,7 +11,7 @@ import { PlayerAvatar } from "./PlayerAvatar";
 function AssetIcon({ a, size = 22 }: { a: TradeAsset; size?: number }) {
   if (a.kind === "player") return <PlayerAvatar sleeperId={a.id.slice(2)} nbaId={a.nbaId} name={a.name} team={a.team} size={size} />;
   return (
-    <span style={{ width: size, height: size }} className="inline-flex shrink-0 items-center justify-center rounded-full bg-orange-500/20 text-[9px] font-bold text-orange-300">
+    <span style={{ width: size, height: size }} className="inline-flex shrink-0 items-center justify-center rounded-full bg-orange-500/20 text-xs font-bold text-orange-300">
       PK
     </span>
   );
@@ -160,7 +160,7 @@ export function TradeCalculator({ cfg, leagues, leagueId }: { cfg: ModelConfig; 
           {result.sides.map((s, i) => (
             <span key={i} className="flex items-center gap-2">
               <span className="inline-block h-3 w-3 rounded-sm" style={{ backgroundColor: winner === i ? WIN_COLOR : SIDE_COLORS[i] }} />
-              {sideName(i)}{winner === i && <span className="rounded bg-emerald-500/15 px-1 text-[10px] font-bold uppercase text-emerald-300">Wins</span>} receives <span className="font-mono font-semibold">{s.adjustedIn.toLocaleString()}</span>
+              {sideName(i)}{winner === i && <span className="rounded bg-emerald-500/15 px-1 text-xs font-bold uppercase text-emerald-300">Wins</span>} receives <span className="font-mono font-semibold">{s.adjustedIn.toLocaleString()}</span>
               <span className="text-xs text-zinc-500">(raw {s.rawIn.toLocaleString()})</span>
             </span>
           ))}

@@ -32,7 +32,7 @@ export function Logo() {
       <LogoMark size={34} />
       <span className="leading-none">
         <span className="block text-[15px] font-extrabold tracking-tight text-zinc-50">FULL COURT</span>
-        <span className="block text-[10px] font-semibold tracking-[0.35em] text-orange-400">FANTASY</span>
+        <span className="block text-xs font-semibold tracking-[0.35em] text-orange-400">FANTASY</span>
       </span>
     </span>
   );
