@@ -58,3 +58,6 @@ __pycache__/
 
 # local secrets/tokens (Yahoo login)
 /.data/
+
+.vercel
+.env*

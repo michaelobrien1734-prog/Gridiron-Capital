@@ -45,7 +45,7 @@ export default function Home() {
           <div>
             <span className="inline-flex items-center gap-2 rounded-full border border-orange-500/30 bg-orange-500/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-orange-300">
               <span className="h-1.5 w-1.5 rounded-full bg-orange-400 shadow-[0_0_10px_2px_rgba(251,146,60,0.8)]" />
-              Dynasty · Redraft · Sleeper, ESPN, Yahoo &amp; Fantrax
+              Dynasty · Redraft · Sleeper, ESPN{isPublicSite() ? "" : ", Yahoo"} &amp; Fantrax
             </span>
             <h1 className="mt-6 font-[family-name:var(--font-display)] uppercase leading-[0.86] tracking-tight">
               <span className="block text-[17vw] text-white sm:text-8xl lg:text-[8.5rem]">Winning</span>
@@ -54,7 +54,7 @@ export default function Home() {
             </h1>
             <p className="mt-6 max-w-xl text-lg text-zinc-300">
               Player values built from 25 years of NBA history, live league power rankings, title odds and trade
-              verdicts for your Sleeper, ESPN, Yahoo or Fantrax league. <span className="text-white">Stop guessing. Start winning.</span>
+              verdicts for your Sleeper, ESPN{isPublicSite() ? "" : ", Yahoo"} or Fantrax league. <span className="text-white">Stop guessing. Start winning.</span>
             </p>
 
             <div className="mt-8 max-w-xl rounded-2xl border border-white/10 bg-white/[0.04] p-4 shadow-2xl shadow-orange-950/30 backdrop-blur-md sm:p-5">
