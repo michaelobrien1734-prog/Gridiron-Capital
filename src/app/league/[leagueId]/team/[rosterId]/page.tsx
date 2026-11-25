@@ -1,0 +1,115 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { BarChart } from "@/components/charts";
+import { OutlookBadge } from "@/components/OutlookBadge";
+import { PlayerAvatar } from "@/components/PlayerAvatar";
+import { PlayerRow } from "@/components/PlayerRow";
+import { getLeagueView } from "@/lib/league/queries";
+
+const AGE_BUCKETS = [
+  { label: "≤22", max: 22 },
+  { label: "23–25", max: 25 },
+  { label: "26–28", max: 28 },
+  { label: "29–31", max: 31 },
+  { label: "32+", max: 99 },
+];
+
+export default async function TeamPage({ params }: PageProps<"/league/[leagueId]/team/[rosterId]">) {
+  const { leagueId, rosterId } = await params;
+  const league = await getLeagueView(leagueId);
+  const team = league?.teams.find((t) => t.rosterId === Number(rosterId));
+  if (!league || !team) notFound();
+  const n = league.teams.length;
+  const o = team.outlook;
+  const byId = new Map(team.players.map((p) => [p.sleeperId, p]));
+  const ageProfile = AGE_BUCKETS.map((b, i) => ({
+    label: b.label,
+    value: team.players
+      .filter((p) => p.age != null && p.age <= b.max && (i === 0 || p.age > AGE_BUCKETS[i - 1].max))
+      .reduce((s, p) => s + (p.value ?? 0), 0),
+  }));
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <Link href={`/league/${league.id}`} className="text-sm text-zinc-400 hover:text-orange-400">← {league.name}</Link>
+        <h1 className="mt-1 text-2xl font-bold">{team.teamName}</h1>
+        <p className="text-sm text-zinc-400">
+          {team.ownerName} · {team.record} · <OutlookBadge label={o.label} /> · value-weighted age {o.avgAge ?? "—"}
+        </p>
+      </div>
+
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+        {[
+          ["Overall", `#${o.ranks.overall}`, o.overall.toLocaleString()],
+          ["Current", `#${o.ranks.current}`, `${o.current.toFixed(1)} FP/G lineup`],
+          ["Future", `#${o.ranks.future}`, o.future.toLocaleString()],
+          ["Picks", `#${o.ranks.picks}`, o.picks.toLocaleString()],
+          ["Total value", team.totalValue.toLocaleString(), `${team.playerValue.toLocaleString()} players + ${team.pickValue.toLocaleString()} picks`],
+        ].map(([label, big, sub]) => (
+          <div key={label} className="fcf-card p-3">
+            <div className="text-xs text-zinc-400">{label}</div>
+            <div className="text-xl font-semibold tabular-nums">{big}</div>
+            <div className="text-xs text-zinc-500">{sub}{label !== "Total value" ? ` · of ${n}` : ""}</div>
+          </div>
+        ))}
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
+        <section className="fcf-card p-4">
+          <h2 className="fcf-h2 fcf-h2-sm">Roster (by dynasty value)</h2>
+          <ul className="divide-y divide-zinc-800/60">
+            {team.players.map((p) => (
+              <PlayerRow key={p.sleeperId} p={p} leagueId={league.id} />
+            ))}
+          </ul>
+        </section>
+        <div className="space-y-6">
+          <section className="fcf-card p-4">
+            <h2 className="fcf-h2 fcf-h2-sm">Best Year-1 lineup</h2>
+            <ul className="space-y-0.5 text-sm">
+              {o.lineup.map((l, i) => (
+                <li key={i} className="flex items-center justify-between">
+                  <span className="flex items-center gap-2">
+                    <span className="inline-block w-10 text-xs text-zinc-500">{l.slot}</span>
+                    {l.sleeperId ? (
+                      <>
+                        <PlayerAvatar sleeperId={l.sleeperId} nbaId={byId.get(l.sleeperId)?.nbaId} name={byId.get(l.sleeperId)?.name ?? ""} team={byId.get(l.sleeperId)?.team} size={22} />
+                        {byId.get(l.sleeperId)?.name}
+                      </>
+                    ) : (
+                      <span className="text-zinc-500">empty</span>
+                    )}
+                  </span>
+                  <span className="font-mono text-xs text-zinc-400">{l.fpg.toFixed(1)}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+          <section className="fcf-card p-4">
+            <h2 className="fcf-h2 fcf-h2-sm">Age profile (dynasty value by age)</h2>
+            <BarChart data={ageProfile} label="Dynasty value by age group" format="int" />
+          </section>
+          <section className="fcf-card p-4">
+            <h2 className="fcf-h2 fcf-h2-sm">Draft picks</h2>
+            <ul className="space-y-1 text-sm">
+              {team.picks.map((p) => (
+                <li key={`${p.season}-${p.round}-${p.originalRosterId}`} className="flex justify-between">
+                  <span>
+                    {p.label}
+                    <span className="text-xs text-zinc-500">
+                      {p.originalRosterId === team.rosterId ? " · own" : ` · via ${league.nameByRoster[p.originalRosterId]}`}
+                      {` · slotted by ${p.basis}`}
+                    </span>
+                  </span>
+                  <span className="font-mono">{p.value.toLocaleString()}</span>
+                </li>
+              ))}
+              {team.picks.length === 0 && <li className="text-zinc-500">No picks owned</li>}
+            </ul>
+          </section>
+        </div>
+      </div>
+    </div>
+  );
+}

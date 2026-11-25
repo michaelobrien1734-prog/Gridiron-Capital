@@ -1,0 +1,433 @@
+// Hardwood Fantasy Basketball: database schema.
+// Phase 1 tables: players, leagues, rosters, picks, drafts, sync bookkeeping.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum ScoringType {
+  POINTS
+  H2H_CATEGORIES
+  ROTO
+}
+
+enum RosterSlot {
+  STARTER
+  BENCH
+  IR
+  TAXI
+}
+
+// ---------- Players (from the daily-cached Sleeper /players/nba) ----------
+
+model Player {
+  sleeperId        String    @id
+  nbaId            Int?      @unique // filled by the Phase 2 ID mapping
+  fullName         String
+  firstName        String
+  lastName         String
+  team             String?
+  position         String?
+  /// ESPN's primary (first-listed) position; falls back to Sleeper's position.
+  primaryPosition  String?
+  espnId           Int?
+  fantasyPositions String[]
+  birthDate        DateTime? @db.Date
+  yearsExp         Int?
+  status           String?
+  injuryStatus     String?
+  injuryBodyPart   String?
+  injuryNotes      String?
+  injuryStartDate  DateTime? @db.Date
+  newsUpdatedAt    DateTime? // Sleeper news_updated (when the injury/news item last changed)
+  depthChartPosition String?
+  depthChartOrder  Int?
+  heightIn         Int?
+  weightLb         Int?
+  jerseyNumber     Int?
+  active           Boolean
+  searchRank       Int?
+  draftYear        Int? // from nba_api (Phase 2)
+  draftRound       Int?
+  draftPick        Int?
+  contractThrough  Int? // optional / manual: no free source
+  updatedAt        DateTime  @updatedAt
+
+  rosterEntries RosterPlayer[]
+
+  @@index([active, team])
+  @@index([lastName])
+}
+
+model PlayerIdOverride {
+  sleeperId String  @id
+  nbaId     Int     @unique
+  note      String?
+}
+
+model SyncLog {
+  key       String   @id // "sleeper_players", "nba_stats", ...
+  lastRunAt DateTime
+  status    String
+  detail    String?
+}
+
+// ---------- Leagues ----------
+
+model League {
+  id               String      @id // Sleeper league_id
+  name             String
+  season           String
+  status           String
+  totalRosters     Int
+  scoringType      ScoringType
+  scoringSettings  Json
+  rosterPositions  String[]
+  slotCounts       Json // {PG:1, G:1, UTIL:2, BN:10, IR:4, TAXI:3}
+  settings         Json
+  previousLeagueId String?
+  avatar           String?
+  lastSyncedAt     DateTime
+  createdAt        DateTime    @default(now())
+
+  users   LeagueUser[]
+  rosters Roster[]
+  picks   DraftPick[]
+  drafts  Draft[]
+}
+
+model LeagueUser {
+  leagueId    String
+  userId      String
+  displayName String
+  teamName    String?
+  avatar      String?
+  isOwner     Boolean @default(false) // league commissioner
+
+  league League @relation(fields: [leagueId], references: [id], onDelete: Cascade)
+
+  @@id([leagueId, userId])
+}
+
+model Roster {
+  leagueId String
+  rosterId Int
+  ownerId  String?
+  coOwners String[]
+  wins     Int      @default(0)
+  losses   Int      @default(0)
+  ties     Int      @default(0)
+  fpts     Float?
+
+  league  League         @relation(fields: [leagueId], references: [id], onDelete: Cascade)
+  players RosterPlayer[]
+
+  @@id([leagueId, rosterId])
+}
+
+model RosterPlayer {
+  leagueId String
+  rosterId Int
+  playerId String
+  slot     RosterSlot
+
+  roster Roster @relation(fields: [leagueId, rosterId], references: [leagueId, rosterId], onDelete: Cascade)
+  player Player @relation(fields: [playerId], references: [sleeperId])
+
+  @@id([leagueId, playerId])
+  @@index([playerId])
+  @@index([leagueId, rosterId])
+}
+
+// Full pick grid for the next N drafts; traded_picks applied on top.
+model DraftPick {
+  leagueId         String
+  season           String
+  round            Int
+  originalRosterId Int
+  ownerRosterId    Int
+
+  league League @relation(fields: [leagueId], references: [id], onDelete: Cascade)
+
+  @@id([leagueId, season, round, originalRosterId])
+  @@index([leagueId, ownerRosterId])
+}
+
+model Draft {
+  id           String @id // Sleeper draft_id
+  leagueId     String
+  season       String
+  status       String
+  type         String
+  rounds       Int?
+  slotToRoster Json?
+
+  league League @relation(fields: [leagueId], references: [id], onDelete: Cascade)
+
+  @@index([leagueId])
+}
+
+// ---------- NBA stats (written by the Python pipeline) ----------
+
+model NbaPlayer {
+  nbaId        Int      @id
+  firstName    String
+  lastName     String
+  fullName     String
+  team         String?
+  position     String?
+  draftYear    Int?
+  draftRound   Int?
+  draftNumber  Int?
+  fromYear     Int?
+  toYear       Int?
+  heightIn     Int?
+  weightLb     Int?
+  onRoster     Boolean  @default(false)
+  updatedAt    DateTime @updatedAt
+}
+
+/// Season totals + advanced rates. season = "2025-26".
+model PlayerSeasonStats {
+  nbaId    Int
+  season   String
+  team     String?
+  age      Int?
+  gp       Int
+  gs       Int    @default(0) // games started (recent seasons only)
+  min      Float // total minutes
+  fgm      Int
+  fga      Int
+  fg3m     Int
+  fg3a     Int
+  ftm      Int
+  fta      Int
+  oreb     Int
+  dreb     Int
+  reb      Int
+  ast      Int
+  stl      Int
+  blk      Int
+  tov      Int
+  pf       Int
+  pts      Int
+  dd2      Int
+  td3      Int
+  tsPct    Float?
+  usgPct   Float?
+
+  @@id([nbaId, season])
+  @@index([season])
+}
+
+/// NBA Draft Combine measurements (inches / lbs / seconds).
+model DraftCombine {
+  nbaId          Int    @id
+  season         Int
+  heightNoShoes  Float?
+  weight         Float?
+  wingspan       Float?
+  standingReach  Float?
+  maxVertical    Float?
+  laneAgility    Float?
+  sprint         Float?
+}
+
+/// One row per player per game (used for exact fantasy points incl. bonuses).
+model PlayerGameLog {
+  nbaId    Int
+  gameId   String
+  season   String
+  gameDate DateTime @db.Date
+  team     String
+  matchup  String
+  wl       String?
+  min      Float
+  fgm      Int
+  fga      Int
+  fg3m     Int
+  fg3a     Int
+  ftm      Int
+  fta      Int
+  oreb     Int
+  dreb     Int
+  reb      Int
+  ast      Int
+  stl      Int
+  blk      Int
+  tov      Int
+  pf       Int
+  pts      Int
+  dd2      Int
+  td3      Int
+
+  @@id([nbaId, gameId])
+  @@index([season, nbaId])
+}
+
+// ---------- Model output ----------
+
+/// Daily value snapshot. profile = "default" (default scoring) or a league ID.
+model ValueSnapshot {
+  date            DateTime @db.Date
+  profile         String
+  sleeperId       String
+  position        String // primary position used for positional ranks
+  dynastyValue    Int
+  redraftValue    Int
+  overallRank     Int
+  redraftRank     Int
+  posRank         Int
+  redraftPosRank  Int
+  tier            Int
+  redraftTier     Int
+  baselineFpg     Float
+  /// {mid, low, high, yearValues, availability, rate36, mpg}: Y1..Y5
+  projection      Json
+  /// comps, opportunity, injury notes used to explain the projection
+  details         Json
+  /// true = rebuilt after the fact from box scores up to that date (no injury / depth-chart history)
+  reconstructed   Boolean  @default(false)
+
+  @@id([date, profile, sleeperId])
+  @@index([profile, sleeperId, date])
+  @@index([profile, date, overallRank])
+}
+
+/// Daily pick-value curve per profile: value of each overall rookie-draft slot by draft year.
+model PickValueSnapshot {
+  date    DateTime @db.Date
+  profile String
+  season  String
+  /// [value of overall pick 1, pick 2, ...]
+  values  Json
+
+  @@id([date, profile, season])
+}
+
+/// Edits from /admin, layered over src/config/model.ts defaults.
+model ModelConfigOverride {
+  id        Int      @id @default(1)
+  json      Json
+  updatedAt DateTime @updatedAt
+}
+
+// ---------- Shared data for tools (schedule, matchups, injury history) ----------
+
+/// NBA regular-season schedule (nba_api ScheduleLeagueV2).
+model NbaGame {
+  gameId    String   @id
+  season    String // "2026-27"
+  gameDate  DateTime @db.Date // US Eastern date
+  home      String
+  away      String
+  status    Int // 1 scheduled, 2 live, 3 final
+  homeScore Int?
+  awayScore Int?
+
+  @@index([season, gameDate])
+}
+
+/// Sleeper weekly matchups: one row per roster per week.
+model Matchup {
+  leagueId  String
+  week      Int
+  rosterId  Int
+  matchupId Int?
+  points    Float?
+
+  @@id([leagueId, week, rosterId])
+  @@index([leagueId, week])
+}
+
+/// Injury status changes observed in Sleeper's player feed (one row per change).
+model InjuryEvent {
+  id            Int       @id @default(autoincrement())
+  sleeperId     String
+  status        String? // null = cleared / active
+  bodyPart      String?
+  notes         String?
+  newsUpdatedAt DateTime?
+  observedAt    DateTime  @default(now())
+
+  @@index([sleeperId, observedAt])
+  @@index([observedAt])
+}
+
+/// Sleeper league transactions (trades, waivers, free agents). Observed data, not estimates.
+model LeagueTransaction {
+  id         String   @id // Sleeper transaction_id
+  leagueId   String
+  week       Int
+  type       String // trade | waiver | free_agent | commissioner
+  status     String
+  createdAt  DateTime
+  rosterIds  Int[]
+  adds       Json // { playerId: rosterId }
+  drops      Json // { playerId: rosterId }
+  draftPicks Json // [{ season, round, roster_id, owner_id, previous_owner_id }]
+
+  @@index([leagueId, createdAt])
+}
+
+// ---------- League history (this season + every previous season Sleeper links to) ----------
+
+/// One row per Sleeper league-season in a league's history chain (previous_league_id).
+model LeagueSeason {
+  sleeperLeagueId  String  @id
+  rootLeagueId     String // the league the user imported (current season)
+  season           String
+  name             String
+  status           String
+  playoffWeekStart Int?
+  playoffTeams     Int?
+  lastScoredWeek   Int?
+  championRosterId Int?
+  runnerUpRosterId Int?
+
+  @@index([rootLeagueId])
+}
+
+model SeasonRoster {
+  sleeperLeagueId String
+  rosterId        Int
+  ownerId         String?
+  ownerName       String?
+  teamName        String?
+  wins            Int     @default(0)
+  losses          Int     @default(0)
+  ties            Int     @default(0)
+  fpts            Float?
+
+  @@id([sleeperLeagueId, rosterId])
+}
+
+model SeasonMatchup {
+  sleeperLeagueId String
+  week            Int
+  rosterId        Int
+  matchupId       Int?
+  points          Float?
+
+  @@id([sleeperLeagueId, week, rosterId])
+}
+
+/// Sleeper playoff brackets: r = round, m = match, w/l = roster ids, p = place decided (1 = title game).
+model SeasonBracket {
+  sleeperLeagueId String
+  bracket         String // winners | losers
+  round           Int
+  match           Int
+  t1              Int?
+  t2              Int?
+  winner          Int?
+  loser           Int?
+  place           Int?
+
+  @@id([sleeperLeagueId, bracket, match])
+}
