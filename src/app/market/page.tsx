@@ -1,3 +1,4 @@
+import { isLeagueId } from "@/lib/league/ids";
 import { GLYPHS, PageHero } from "@/components/PageHero";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -57,7 +58,7 @@ export default async function MarketPage({ searchParams }: PageProps<"/market">)
   const window = one(sp.window) === "7" ? 7 : 30;
   const leagues = await prisma.league.findMany({ select: { id: true, name: true }, orderBy: { name: "asc" } });
   const lp = one(sp.league);
-  const leagueId = lp === "none" ? null : lp && /^\d{6,25}$/.test(lp) ? lp : leagues[0]?.id ?? null;
+  const leagueId = lp === "none" ? null : lp && isLeagueId(lp) ? lp : leagues[0]?.id ?? null;
   const profile = await resolveProfile(leagueId);
   const board = await marketBoard(profile);
   const search = (one(sp.q) ?? "").trim().toLowerCase();

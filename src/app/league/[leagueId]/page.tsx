@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { OutlookKey } from "@/components/OutlookKey";
 import { PowerRankings } from "@/components/PowerRankings";
 import { RefreshButton } from "@/components/RefreshButton";
+import { PROVIDER_LABEL } from "@/lib/league/ids";
 import { getLeagueView } from "@/lib/league/queries";
 import { describeSlots } from "@/lib/league/roster-slots";
 import { describeScoring } from "@/lib/league/scoring";
@@ -30,7 +31,7 @@ export default async function LeaguePage({ params }: PageProps<"/league/[leagueI
         </div>
       }>
           <p className="text-sm text-zinc-400">
-            {league.season} · {league.teams.length} teams · {league.dynasty ? "Dynasty" : "Redraft/Keeper"} ·{" "}
+            {PROVIDER_LABEL[league.provider]} · {league.season} · {league.teams.length} teams · {league.dynasty ? "Dynasty" : "Redraft"} ·{" "}
             {SCORING_LABEL[league.scoringType]} · synced {timeAgo(league.lastSyncedAt)}
           </p>
           <p className="text-sm text-zinc-400">Roster: {describeSlots(league.slotCounts)}</p>
@@ -38,6 +39,19 @@ export default async function LeaguePage({ params }: PageProps<"/league/[leagueI
             <p className="text-xs text-zinc-500">Scoring: {describeScoring(league.scoringSettings).join(", ")}</p>
           )}
       </PageHero>
+
+      {(league.importNotes.unmatchedPlayers?.length || league.importNotes.scoringFromDefault || league.importNotes.slotsFromDefault) && (
+        <div className="fcf-card space-y-1 border-amber-500/30 p-4 text-sm text-amber-200" role="note">
+          {league.importNotes.scoringFromDefault && <p>{PROVIDER_LABEL[league.provider]} doesn&apos;t share scoring settings, so values use default points scoring.</p>}
+          {league.importNotes.slotsFromDefault && <p>Lineup slots weren&apos;t available, so a standard 10-starter lineup is assumed.</p>}
+          {!!league.importNotes.unmatchedPlayers?.length && (
+            <p>
+              {league.importNotes.unmatchedPlayers.length} rostered player{league.importNotes.unmatchedPlayers.length === 1 ? "" : "s"} couldn&apos;t be matched to our
+              database and {league.importNotes.unmatchedPlayers.length === 1 ? "is" : "are"} left out: {league.importNotes.unmatchedPlayers.join(", ")}.
+            </p>
+          )}
+        </div>
+      )}
 
       <section className="space-y-2">
         <h2 className="fcf-h2">Power rankings</h2>

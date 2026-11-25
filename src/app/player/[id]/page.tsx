@@ -47,7 +47,7 @@ function StatsTable({ rows, per36 }: { rows: SeasonLine[]; per36: boolean }) {
           {rows.map((s) => (
             <tr key={s.season} className="border-t border-zinc-800/70 text-right">
               <td className="py-1 text-left">{s.season}</td>
-              <td className="text-left text-zinc-300"><TeamLogo team={s.team} /></td>
+              <td className="text-left text-zinc-300"><TeamLogo team={s.team} bare size={24} /></td>
               <td>{s.gp}</td>
               <td>{per36 ? "36.0" : f1(s.gp ? s.min / s.gp : 0)}</td>
               <td>{f1(norm(s.pts, s))}</td><td>{f1(norm(s.reb, s))}</td><td>{f1(norm(s.ast, s))}</td>

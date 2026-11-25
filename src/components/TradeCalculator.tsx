@@ -32,6 +32,9 @@ const MODES: { key: TradeMode; label: string; hint: string }[] = [
 const RANK_COLS = ["overall", "current", "future", "PG", "SG", "SF", "PF", "C", "picks"] as const;
 const SIDE_COLORS = ["#f4f4f5", "#f97316", "#a1a1aa"]; // white, orange, gray (3rd team)
 const WIN_COLOR = "#22c55e"; // the side that comes out ahead
+const LOSE_COLOR = "#ef4444"; // everyone else when the trade isn't fair
+const sideColor = (i: number, winner: number | null | undefined) =>
+  winner == null ? SIDE_COLORS[i] : winner === i ? WIN_COLOR : LOSE_COLOR;
 
 export function TradeCalculator({ cfg, leagues, leagueId }: { cfg: ModelConfig; leagues: { id: string; name: string }[]; leagueId: string | null }) {
   const [mode, setMode] = useState<TradeMode>("dynasty");
@@ -152,14 +155,14 @@ export function TradeCalculator({ cfg, leagues, leagueId }: { cfg: ModelConfig; 
         </div>
         <div className="flex h-6 w-full overflow-hidden rounded-md bg-zinc-800" role="img" aria-label="Share of adjusted value received by each side">
           {totals.map((t, i) => (
-            <div key={i} title={`${sideName(i)} receives ${Math.round(t).toLocaleString()}`} style={{ width: `${(t / totalAll) * 100}%`, backgroundColor: winner === i ? WIN_COLOR : SIDE_COLORS[i] }}
+            <div key={i} title={`${sideName(i)} receives ${Math.round(t).toLocaleString()}`} style={{ width: `${(t / totalAll) * 100}%`, backgroundColor: sideColor(i, winner) }}
               className="h-full border-r-2 border-zinc-950 last:border-r-0" />
           ))}
         </div>
         <div className="flex flex-wrap gap-x-6 gap-y-1 text-sm">
           {result.sides.map((s, i) => (
             <span key={i} className="flex items-center gap-2">
-              <span className="inline-block h-3 w-3 rounded-sm" style={{ backgroundColor: winner === i ? WIN_COLOR : SIDE_COLORS[i] }} />
+              <span className="inline-block h-3 w-3 rounded-sm" style={{ backgroundColor: sideColor(i, winner) }} />
               {sideName(i)}{winner === i && <span className="rounded bg-emerald-500/15 px-1 text-xs font-bold uppercase text-emerald-300">Wins</span>} receives <span className="font-mono font-semibold">{s.adjustedIn.toLocaleString()}</span>
               <span className="text-xs text-zinc-500">(raw {s.rawIn.toLocaleString()})</span>
             </span>

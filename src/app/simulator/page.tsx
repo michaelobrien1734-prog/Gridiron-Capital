@@ -1,3 +1,4 @@
+import { isLeagueId, PROVIDER_LABEL, providerOf } from "@/lib/league/ids";
 import { GLYPHS, PageHero } from "@/components/PageHero";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -20,8 +21,29 @@ export default async function SimulatorPage({ searchParams }: PageProps<"/simula
   const sp = await searchParams;
   const leagues = await prisma.league.findMany({ select: { id: true, name: true }, orderBy: { name: "asc" } });
   const lp = one(sp.league);
-  const leagueId = lp && /^\d{6,25}$/.test(lp) ? lp : leagues[0]?.id;
+  const leagueId = lp && isLeagueId(lp) ? lp : leagues[0]?.id;
   if (!leagueId) return <p className="text-zinc-400">Import a league to simulate its season.</p>;
+  // Without a schedule (Fantrax's public feed has none) there's nothing honest to simulate.
+  const hasSchedule = (await prisma.matchup.count({ where: { leagueId } })) > 0;
+  if (!hasSchedule) {
+    return (
+      <div className="space-y-6">
+        <PageHero eyebrow="Championship Simulator" title="Chase the" accent="ring." glyph={GLYPHS.simulator}>
+          <p className="text-base text-zinc-300">
+            Title odds need the league&apos;s weekly schedule, and {PROVIDER_LABEL[providerOf(leagueId)]} doesn&apos;t share it for this league,
+            so there&apos;s nothing reliable to simulate. Power rankings, trades and everything else still work.
+          </p>
+          {leagues.length > 1 && (
+            <div className="flex flex-wrap gap-1 pt-1 text-sm">
+              {leagues.filter((l) => l.id !== leagueId).map((l) => (
+                <Link key={l.id} href={`/simulator?league=${l.id}`} className="rounded-md px-3 py-1 text-zinc-300 hover:bg-zinc-800">{l.name}</Link>
+              ))}
+            </div>
+          )}
+        </PageHero>
+      </div>
+    );
+  }
   const data = await simulatorView(leagueId);
   if (!data) return <p className="text-zinc-400">Simulation unavailable. Make sure the schedule and values are loaded (<code>npm run daily</code>).</p>;
   const { sim, teams } = data;
@@ -50,7 +72,7 @@ export default async function SimulatorPage({ searchParams }: PageProps<"/simula
 
       {hoursOld > 24 && (
         <div role="alert" className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-amber-200">
-          <span>League data was last pulled from Sleeper {Math.round(hoursOld / 24)} day{hoursOld >= 48 ? "s" : ""} ago, so standings and this week&apos;s scores may be out of date.</span>
+          <span>League data was last pulled from {PROVIDER_LABEL[providerOf(leagueId)]} {Math.round(hoursOld / 24)} day{hoursOld >= 48 ? "s" : ""} ago, so standings and this week&apos;s scores may be out of date.</span>
           <RefreshButton leagueId={leagueId} />
         </div>
       )}

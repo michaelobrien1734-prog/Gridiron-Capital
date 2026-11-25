@@ -1,3 +1,4 @@
+import { isLeagueId } from "@/lib/league/ids";
 import { ImageResponse } from "next/og";
 import { rivalry } from "@/lib/history/rivalry";
 import { historyGames, loadHistory, managerNames } from "@/lib/history/service";
@@ -9,7 +10,7 @@ export async function GET(request: Request) {
   const demo = sp.get("demo") === "1";
   const a = sp.get("a") ?? "";
   const b = sp.get("b") ?? "";
-  if (!demo && !/^\d{6,25}$/.test(leagueId ?? "")) return new Response("Bad request", { status: 400 });
+  if (!demo && !isLeagueId(leagueId)) return new Response("Bad request", { status: 400 });
   const h = await loadHistory(leagueId, demo);
   if (!h) return new Response("No history", { status: 404 });
   const names = managerNames(h);

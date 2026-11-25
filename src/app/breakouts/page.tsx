@@ -1,3 +1,4 @@
+import { isLeagueId } from "@/lib/league/ids";
 import { GLYPHS, PageHero } from "@/components/PageHero";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -21,7 +22,7 @@ export default async function BreakoutsPage({ searchParams }: PageProps<"/breako
   const availableOnly = one(sp.available) === "1";
   const leagues = await prisma.league.findMany({ select: { id: true, name: true }, orderBy: { name: "asc" } });
   const leagueParam = one(sp.league);
-  const leagueId = leagueParam === "none" ? null : leagueParam && /^\d{6,25}$/.test(leagueParam) ? leagueParam : leagues[0]?.id ?? null;
+  const leagueId = leagueParam === "none" ? null : leagueParam && isLeagueId(leagueParam) ? leagueParam : leagues[0]?.id ?? null;
   const data = await breakouts({ leagueId, window, mode });
   let rows = data.rows.filter((r) => r.score >= 15);
   if (availableOnly && leagueId) rows = rows.filter((r) => !r.rosteredBy);

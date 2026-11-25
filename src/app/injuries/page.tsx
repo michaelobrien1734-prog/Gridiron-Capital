@@ -1,3 +1,4 @@
+import { isLeagueId } from "@/lib/league/ids";
 import { GLYPHS, PageHero } from "@/components/PageHero";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -38,7 +39,7 @@ export default async function InjuriesPage({ searchParams }: PageProps<"/injurie
   const sp = await searchParams;
   const leagues = await prisma.league.findMany({ select: { id: true, name: true }, orderBy: { name: "asc" } });
   const leagueParam = one(sp.league);
-  const leagueId = leagueParam === "none" ? null : leagueParam && /^\d{6,25}$/.test(leagueParam) ? leagueParam : leagues[0]?.id ?? null;
+  const leagueId = leagueParam === "none" ? null : leagueParam && isLeagueId(leagueParam) ? leagueParam : leagues[0]?.id ?? null;
   const showAll = one(sp.all) === "1";
   const report = await injuryReport(leagueId);
   const significant = report.rows.filter((r) => r.mpg >= 15 || r.redraftValue >= 800 || r.dynastyValue >= 1500);

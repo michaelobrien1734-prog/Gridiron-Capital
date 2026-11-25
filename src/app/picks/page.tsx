@@ -1,3 +1,4 @@
+import { isLeagueId } from "@/lib/league/ids";
 import { GLYPHS, PageHero } from "@/components/PageHero";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -20,10 +21,28 @@ export default async function PicksPage({ searchParams }: PageProps<"/picks">) {
   const sp = await searchParams;
   const leagues = await prisma.league.findMany({ select: { id: true, name: true }, orderBy: { name: "asc" } });
   const lp = one(sp.league);
-  const leagueId = lp && /^\d{6,25}$/.test(lp) ? lp : leagues[0]?.id;
+  const leagueId = lp && isLeagueId(lp) ? lp : leagues[0]?.id;
   if (!leagueId) return <p className="text-zinc-400">Import a league first to predict its draft picks.</p>;
   const [data, logos] = await Promise.all([pickPredictor(leagueId), teamAvatars(leagueId)]);
   if (!data) return <p className="text-zinc-400">League not found.</p>;
+  if (!data.picks.length) {
+    return (
+      <div className="space-y-6">
+        <PageHero eyebrow="Draft Pick Predictor" title="Know your" accent="picks." glyph={GLYPHS.picks}>
+          <p className="text-base text-zinc-300">
+            {data.league.name} is a redraft league, so there are no future rookie picks to value. Pick a dynasty league to use this page.
+          </p>
+        </PageHero>
+        {leagues.length > 1 && (
+          <div className="flex flex-wrap gap-2">
+            {leagues.filter((l) => l.id !== leagueId).map((l) => (
+              <Link key={l.id} href={`/picks?league=${l.id}`} className="rounded-full bg-white/5 px-4 py-1.5 text-sm ring-1 ring-white/10 hover:ring-orange-400/50">{l.name}</Link>
+            ))}
+          </div>
+        )}
+      </div>
+    );
+  }
   const teamFilter = Number(one(sp.team)) || null;
   const picks = teamFilter ? data.picks.filter((p) => p.ownerRosterId === teamFilter) : data.picks;
   const n = data.league.teams;

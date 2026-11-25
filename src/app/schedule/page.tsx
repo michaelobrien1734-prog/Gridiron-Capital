@@ -1,3 +1,4 @@
+import { isLeagueId } from "@/lib/league/ids";
 import { GLYPHS, PageHero } from "@/components/PageHero";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -37,7 +38,7 @@ export default async function SchedulePage({ searchParams }: PageProps<"/schedul
   const weekNum = Number(one(sp.week)) || cur.week;
   const week = schedule.weeks.find((w) => w.week === weekNum) ?? cur;
   const leagues = await prisma.league.findMany({ select: { id: true, name: true }, orderBy: { name: "asc" } });
-  const leagueId = one(sp.league) && /^\d{6,25}$/.test(one(sp.league)!) ? one(sp.league)! : leagues[0]?.id ?? null;
+  const leagueId = one(sp.league) && isLeagueId(one(sp.league)!) ? one(sp.league)! : leagues[0]?.id ?? null;
   const rosterId = Number(one(sp.team)) || null;
   const view = leagueId ? await leagueScheduleView(leagueId, week.week, rosterId ?? 1, schedule) : null;
   const q = (patch: Record<string, string | number | null>) => {

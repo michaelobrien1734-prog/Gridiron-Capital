@@ -55,3 +55,6 @@ __pycache__/
 
 # local tool settings
 .claude/settings.local.json
+
+# local secrets/tokens (Yahoo login)
+/.data/

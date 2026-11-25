@@ -1,10 +1,11 @@
+import { isLeagueId } from "@/lib/league/ids";
 import { z } from "zod";
 import { prisma } from "@/lib/db";
 import { simulateLeague } from "@/lib/sim/league";
 import { summarize } from "@/lib/sim/service";
 
 const Body = z.object({
-  leagueId: z.string().regex(/^\d{6,25}$/),
+  leagueId: z.string().refine(isLeagueId),
   moves: z.array(z.object({ playerId: z.string().regex(/^\w{1,12}$/), toRosterId: z.number().int() })).min(1).max(20),
 });
 

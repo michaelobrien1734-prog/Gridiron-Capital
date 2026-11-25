@@ -401,6 +401,31 @@ valued picks.
     points already on the board, scaled by the days left.
   - Waiver suggestions only list players who'd beat a current starter.
 
+## ESPN, Yahoo and Fantrax leagues
+
+The home page import form has Sleeper / ESPN / Yahoo / Fantrax tabs. You can paste either a league ID or the league's web address.
+
+- **ESPN** (`src/lib/espn/league.ts`):
+  - Imported as a **redraft** league, so Rankings open in Redraft and Picks shows no future picks.
+  - Reads ESPN's unofficial league feed. The league must be **viewable to the public** (an ESPN league setting).
+  - For a private league, you can set `ESPN_S2` and `ESPN_SWID` in `.env` (cookies from your own ESPN login). They are only ever read on the server.
+  - Scoring, lineup slots, records and the weekly schedule all come across, so the simulator works.
+  - Category leagues use default points values.
+- **Yahoo** (`src/lib/yahoo/league.ts`, `src/lib/yahoo/oauth.ts`):
+  - Imported as a **redraft** league. Brings over scoring, lineup slots, records, team logos, rosters and the weekly schedule.
+  - Yahoo only shares leagues with a signed-in user, so setup takes one time:
+    1. Create a free app at https://developer.yahoo.com/apps/create: Installed Application, redirect URI `oob`, permission Fantasy Sports → Read.
+    2. Put its keys in `.env` as `YAHOO_CLIENT_ID` and `YAHOO_CLIENT_SECRET`, then restart the site.
+    3. On the Yahoo tab, click "Sign in with Yahoo", click Allow, and paste back the code Yahoo shows. Your NBA leagues are then listed to import.
+  - The login token is saved only in `.data/yahoo-token.json` (git-ignored), is refreshed automatically, and never reaches the browser.
+- **Fantrax** (`src/lib/fantrax/league.ts`):
+  - Reads Fantrax's public feed: rosters, standings and traded future picks. A league with future picks is treated as dynasty.
+  - The feed has **no scoring settings and no schedule**. Values therefore use default points scoring (the league page says so), and the simulator explains why it has no odds.
+- **Shared** (`src/lib/league/save-external.ts`, `player-match.ts`, `ids.ts`):
+  - Our IDs are `espn-<id>` / `fantrax-<id>`, so they never collide with Sleeper IDs.
+  - Players are matched by ESPN ID, then by name and team. Ambiguous names are left out and listed on the league page, never guessed.
+  - Rivalries, Hall of Fame and observed trades are Sleeper-only for now.
+
 ## Design
 
 - The home page and every tool page (except Rankings) use `PageHero`: Anton display type with an

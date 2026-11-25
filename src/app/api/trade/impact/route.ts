@@ -1,8 +1,9 @@
+import { isLeagueId } from "@/lib/league/ids";
 import { z } from "zod";
 import { getLeagueView } from "@/lib/league/queries";
 
 const Body = z.object({
-  leagueId: z.string().regex(/^\d{6,25}$/),
+  leagueId: z.string().refine(isLeagueId),
   moves: z.array(z.object({ assetId: z.string().max(80), toRosterId: z.number().int() })).max(40),
 });
 

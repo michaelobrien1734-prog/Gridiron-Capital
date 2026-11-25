@@ -1,3 +1,4 @@
+import { isLeagueId } from "@/lib/league/ids";
 import { GLYPHS, PageHero } from "@/components/PageHero";
 import type { Metadata } from "next";
 import { TradeCalculator } from "@/components/TradeCalculator";
@@ -8,7 +9,7 @@ export const metadata: Metadata = { title: "Trade calculator" };
 
 export default async function TradePage({ searchParams }: PageProps<"/trade">) {
   const sp = await searchParams;
-  const leagueId = typeof sp.league === "string" && /^\d{6,25}$/.test(sp.league) ? sp.league : null;
+  const leagueId = typeof sp.league === "string" && isLeagueId(sp.league) ? sp.league : null;
   const [cfg, leagues] = await Promise.all([
     getModelConfig(),
     prisma.league.findMany({ select: { id: true, name: true }, orderBy: { name: "asc" } }),

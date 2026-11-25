@@ -20,7 +20,7 @@ function hrefFor(base: RankingsParams, patch: Partial<RankingsParams>) {
   const p = { ...base, ...patch };
   const path = p.position ? `/rankings/${p.position.toLowerCase()}` : "/rankings";
   const q = new URLSearchParams();
-  if (p.mode && p.mode !== "dynasty") q.set("mode", p.mode);
+  if (p.mode && (p.mode !== "dynasty" || p.league)) q.set("mode", p.mode);
   if (p.view && p.view !== "all") q.set("view", p.view);
   if (p.league) q.set("league", p.league);
   if (!p.league && p.format === "lockin") q.set("format", "lockin");
@@ -51,7 +51,11 @@ function Change({ v }: { v: number | null }) {
 
 export async function RankingsView({ params }: { params: RankingsParams }) {
   const position = params.position?.toUpperCase();
-  const mode: Mode = params.mode === "redraft" ? "redraft" : "dynasty";
+  // Redraft leagues (e.g. every ESPN league) open in Redraft mode unless Dynasty is picked.
+  const leagueIsRedraft = params.league
+    ? ((await prisma.league.findUnique({ where: { id: params.league }, select: { settings: true } }))?.settings as { type?: number } | undefined)?.type !== 2
+    : false;
+  const mode: Mode = params.mode === "redraft" || (!params.mode && leagueIsRedraft) ? "redraft" : "dynasty";
   const view: View = params.view === "tiers" || params.view === "rookies" ? params.view : "all";
   const lockInDefault = !params.league && params.format === "lockin";
   const profile = params.league ? await resolveProfile(params.league) : lockInDefault ? "default-lockin" : "default";

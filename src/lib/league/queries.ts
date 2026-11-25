@@ -1,3 +1,4 @@
+import { providerOf } from "@/lib/league/ids";
 import { prisma } from "@/lib/db";
 import { ageFrom } from "@/lib/format";
 import { getModelConfig } from "@/lib/model/config";
@@ -179,6 +180,8 @@ export async function getLeagueView(leagueId: string, moves: TradeMove[] = []) {
     slotCounts: league.slotCounts as SlotCounts,
     lastSyncedAt: league.lastSyncedAt,
     dynasty: (league.settings as { type?: number }).type === 2,
+    provider: providerOf(league.id),
+    importNotes: league.settings as { unmatchedPlayers?: string[]; scoringFromDefault?: boolean; slotsFromDefault?: boolean },
     valueProfile: profile,
     nameByRoster: Object.fromEntries(nameByRoster),
     teams: [...teams].sort((a, b) => a.outlook.ranks.overall - b.outlook.ranks.overall),

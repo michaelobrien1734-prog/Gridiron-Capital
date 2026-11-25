@@ -1,3 +1,4 @@
+import { isLeagueId } from "@/lib/league/ids";
 import { GLYPHS, PageHero } from "@/components/PageHero";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -17,7 +18,7 @@ export default async function RivalriesPage({ searchParams }: PageProps<"/rivalr
   const demo = one(sp.demo) === "1";
   const leagues = await prisma.league.findMany({ select: { id: true, name: true }, orderBy: { name: "asc" } });
   const lp = one(sp.league);
-  const leagueId = lp && /^\d{6,25}$/.test(lp) ? lp : leagues[0]?.id ?? null;
+  const leagueId = lp && isLeagueId(lp) ? lp : leagues[0]?.id ?? null;
   const h = await loadHistory(leagueId, demo);
   if (!h) return <p className="text-zinc-400">No league history imported yet. Import or refresh a league first.</p>;
   const games = historyGames(h);

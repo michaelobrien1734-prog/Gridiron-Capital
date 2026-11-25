@@ -10,9 +10,14 @@ export const SLOT_ELIGIBILITY: Record<string, string[]> = {
   G: ["PG", "SG"],
   F: ["SF", "PF"],
   UTIL: ["PG", "SG", "SF", "PF", "C"],
+  // ESPN combo slots
+  "SG/SF": ["SG", "SF"],
+  "G/F": ["PG", "SG", "SF", "PF"],
+  "PF/C": ["PF", "C"],
+  "F/C": ["SF", "PF", "C"],
 };
 
-export const STARTER_SLOT_ORDER = ["PG", "SG", "G", "SF", "PF", "F", "C", "UTIL"] as const;
+export const STARTER_SLOT_ORDER = ["PG", "SG", "G", "SF", "PF", "F", "C", "SG/SF", "PF/C", "G/F", "F/C", "UTIL"] as const;
 const NON_STARTER = new Set(["BN", "IR", "TAXI"]);
 
 export type SlotCounts = Record<string, number>;
