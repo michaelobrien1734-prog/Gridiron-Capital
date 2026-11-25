@@ -107,7 +107,7 @@ export function TradeCalculator({ cfg, leagues, leagueId }: { cfg: ModelConfig; 
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center gap-x-6 gap-y-2 fcf-card p-2">
-        <div className="flex gap-1">
+        <div className="flex flex-wrap gap-1">
           {MODES.map((m) => (
             <button key={m.key} onClick={() => setMode(m.key)} title={m.hint}
               className={`rounded-md px-3 py-1 text-sm ${mode === m.key ? "bg-orange-500 font-medium text-zinc-950" : "text-zinc-300 hover:bg-zinc-800"}`}>

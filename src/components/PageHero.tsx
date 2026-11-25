@@ -42,7 +42,7 @@ export function PageHero({
           </h1>
           {children && <div className="mt-4 space-y-2 text-sm text-zinc-300 [&_p]:text-zinc-300">{children}</div>}
         </div>
-        {aside && <div className="shrink-0">{aside}</div>}
+        {aside && <div className="max-w-full sm:shrink-0">{aside}</div>}
       </div>
     </section>
   );

@@ -143,15 +143,15 @@ export async function RankingsView({ params }: { params: RankingsParams }) {
           <table className="w-full text-sm">
             <thead className="bg-zinc-900 text-left text-xs uppercase tracking-wide text-zinc-400">
               <tr>
-                <th className="px-3 py-2 w-12">#</th>
+                <th className="w-10 px-2 py-2 sm:w-12 sm:px-3">#</th>
                 <th className="px-3 py-2">Player</th>
-                <th className="px-3 py-2">Pos</th>
-                <th className="px-3 py-2">Team</th>
-                <th className="px-3 py-2 text-right">Age</th>
-                <th className="px-3 py-2 text-right" title={isLockIn ? "Expected locked-in score per week this season (best game of the week, times the chance he plays)" : "Projected fantasy points per game this season"}>{isLockIn ? "Y1 wk score" : "Y1 FP/G"}</th>
+                <th className="hidden px-3 py-2 sm:table-cell">Pos</th>
+                <th className="hidden sm:table-cell px-3 py-2">Team</th>
+                <th className="hidden sm:table-cell px-3 py-2 text-right">Age</th>
+                <th className="hidden sm:table-cell px-3 py-2 text-right" title={isLockIn ? "Expected locked-in score per week this season (best game of the week, times the chance he plays)" : "Projected fantasy points per game this season"}>{isLockIn ? "Y1 wk score" : "Y1 FP/G"}</th>
                 <th className="px-3 py-2 text-right">Value</th>
-                <th className="px-3 py-2 text-right">7d</th>
-                <th className="px-3 py-2 text-right">30d</th>
+                <th className="hidden sm:table-cell px-3 py-2 text-right">7d</th>
+                <th className="hidden sm:table-cell px-3 py-2 text-right">30d</th>
               </tr>
             </thead>
             <tbody>
@@ -203,29 +203,34 @@ function Row({ p, idx, rank, overall, value, maxValue, tierHeader, league }: {
         </tr>
       )}
       <tr className={`border-t border-white/5 ${idx % 2 ? "bg-white/[0.015]" : ""}`}>
-        <td className="px-3 py-2 font-mono text-zinc-400">
+        <td className="px-2 py-2 font-mono text-zinc-400 sm:px-3">
           {rank <= 3 ? <span className={`fcf-medal fcf-medal-${rank}`}>{rank}</span> : <span className="inline-block w-7 text-center">{rank}</span>}
           {rank !== overall && <span className="ml-1 text-xs text-zinc-600">({overall})</span>}
         </td>
-        <td className="px-3 py-2">
-          <span className="inline-flex items-center gap-3 align-middle">
+        <td className="px-2 py-2 sm:px-3">
+          <span className="inline-flex items-center gap-2 align-middle sm:gap-3">
             <PlayerAvatar sleeperId={p.sleeperId} nbaId={p.nbaId} name={p.name} team={p.team} size={34} />
             <span>
               <Link href={`/player/${p.sleeperId}${league ? `?league=${league}` : ""}`} className="font-semibold text-zinc-100 hover:text-orange-400">
                 {p.name}
               </Link>
-              {p.isRookie && <span className="ml-2 rounded bg-sky-500/15 px-1 text-xs font-semibold text-sky-300 ring-1 ring-sky-500/30">ROOKIE</span>}
-              {p.injuryStatus && <span className="ml-2 rounded bg-red-500/15 px-1 text-xs font-semibold uppercase text-red-300 ring-1 ring-red-500/30">{p.injuryStatus}</span>}
+              {p.isRookie && <>{" "}<span className="ml-1 inline-block rounded bg-sky-500/15 px-1 text-xs font-semibold text-sky-300 ring-1 ring-sky-500/30">ROOKIE</span></>}
+              {p.injuryStatus && <>{" "}<span className="ml-1 inline-block rounded bg-red-500/15 px-1 text-xs font-semibold uppercase text-red-300 ring-1 ring-red-500/30">{p.injuryStatus}</span></>}
+              {/* Phones: position and team sit under the name instead of in their own columns. */}
+              <span className="mt-1 flex items-center gap-1.5 text-xs text-zinc-400 sm:hidden">
+                <span className={`fcf-pos fcf-pos-${p.position}`}>{p.position}</span>
+                {team?.abbr ?? p.team ?? "FA"}
+              </span>
             </span>
           </span>
         </td>
-        <td className="px-3 py-2 whitespace-nowrap">
+        <td className="hidden whitespace-nowrap px-3 py-2 sm:table-cell">
           <span className={`fcf-pos fcf-pos-${p.position}`}>{p.position}</span>
           {p.positions.filter((x) => x !== p.position).length > 0 && (
-            <span className="ml-1 text-xs text-zinc-500">/{p.positions.filter((x) => x !== p.position).join("/")}</span>
+            <span className="ml-1 hidden text-xs text-zinc-500 sm:inline">/{p.positions.filter((x) => x !== p.position).join("/")}</span>
           )}
         </td>
-        <td className="px-3 py-2">
+        <td className="hidden sm:table-cell px-3 py-2">
           {team ? (
             <span className="inline-block min-w-[2.6rem] rounded-md px-1.5 py-0.5 text-center text-xs font-bold text-white" style={{ background: team.color, boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.15)" }}>
               {team.abbr}
@@ -234,16 +239,16 @@ function Row({ p, idx, rank, overall, value, maxValue, tierHeader, league }: {
             <span className="text-xs text-zinc-500">{p.team ?? "FA"}</span>
           )}
         </td>
-        <td className="px-3 py-2 text-right font-mono text-zinc-300">{p.age ?? "—"}</td>
-        <td className="px-3 py-2 text-right font-mono text-zinc-300">{p.projection.mid[0]?.toFixed(1)}</td>
+        <td className="hidden sm:table-cell px-3 py-2 text-right font-mono text-zinc-300">{p.age ?? "—"}</td>
+        <td className="hidden sm:table-cell px-3 py-2 text-right font-mono text-zinc-300">{p.projection.mid[0]?.toFixed(1)}</td>
         <td className="px-3 py-2 text-right">
           <div className="font-mono font-bold text-zinc-50">{value.toLocaleString()}</div>
-          <div className="ml-auto mt-1 h-1 w-24 overflow-hidden rounded-full bg-white/5">
+          <div className="ml-auto mt-1 h-1 w-14 sm:w-24 overflow-hidden rounded-full bg-white/5">
             <div className="h-full rounded-full bg-gradient-to-r from-orange-600 to-amber-300" style={{ width: `${pct}%` }} />
           </div>
         </td>
-        <td className="px-3 py-2 text-right font-mono text-xs"><Change v={p.change7} /></td>
-        <td className="px-3 py-2 text-right font-mono text-xs"><Change v={p.change30} /></td>
+        <td className="hidden sm:table-cell px-3 py-2 text-right font-mono text-xs"><Change v={p.change7} /></td>
+        <td className="hidden sm:table-cell px-3 py-2 text-right font-mono text-xs"><Change v={p.change30} /></td>
       </tr>
     </>
   );

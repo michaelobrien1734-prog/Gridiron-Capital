@@ -168,3 +168,8 @@ main > * { animation: fcf-rise 0.45s ease-out both; }
 @media (prefers-reduced-motion: reduce) {
   main > * { animation: none; }
 }
+
+/* Phones: grid items may shrink below their content width (otherwise long rows push the page wider than the screen). */
+@layer components {
+  .grid > * { min-width: 0; }
+}

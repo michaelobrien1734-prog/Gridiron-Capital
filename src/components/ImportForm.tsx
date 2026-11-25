@@ -121,7 +121,7 @@ export function ImportForm({ yahoo = true }: { yahoo?: boolean }) {
               setNote(null);
               setLeagues(null);
             }}
-            className={`rounded-full px-4 py-1.5 text-sm font-semibold transition ${provider === p.key ? "bg-orange-500 text-zinc-950" : "text-zinc-300 hover:text-white"}`}
+            className={`rounded-full px-3 py-1.5 text-sm font-semibold transition sm:px-4 ${provider === p.key ? "bg-orange-500 text-zinc-950" : "text-zinc-300 hover:text-white"}`}
           >
             {p.label}
           </button>

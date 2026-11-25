@@ -124,7 +124,7 @@ export function PowerRankings({ leagueId, teams }: { leagueId: string; teams: Le
       <table className="w-full text-sm">
         <thead className="bg-zinc-900 text-xs uppercase tracking-wide text-zinc-400">
           <tr>
-            <th className="px-3 py-2 text-left">Team</th>
+            <th className="sticky left-0 z-10 bg-zinc-900 px-3 py-2 text-left sm:static sm:bg-transparent">Team</th>
             <th className="px-3 py-2 text-left">Outlook</th>
             {COLS.map((c) => (
               <th key={c.key} className="px-2 py-2 text-center" title={c.title}>{c.label}</th>
@@ -141,13 +141,13 @@ export function PowerRankings({ leagueId, teams }: { leagueId: string; teams: Le
                   className={`cursor-pointer border-t border-zinc-800 transition hover:bg-white/[0.03] ${isOpen ? "bg-white/[0.04]" : ""}`}
                   onClick={() => setOpen(isOpen ? null : t.rosterId)}
                 >
-                  <td className="px-3 py-2">
+                  <td className="sticky left-0 z-10 bg-zinc-950 px-3 py-2 sm:static sm:bg-transparent">
                     <button
                       type="button"
                       aria-expanded={isOpen}
                       aria-controls={`roster-${t.rosterId}`}
                       onClick={(e) => { e.stopPropagation(); setOpen(isOpen ? null : t.rosterId); }}
-                      className="group flex w-full min-w-[240px] items-center gap-3 text-left"
+                      className="group flex w-full min-w-[190px] sm:min-w-[240px] items-center gap-3 text-left"
                     >
                       <span className="w-4 text-center font-mono text-xs text-zinc-500">{t.outlook.ranks.overall}</span>
                       {t.avatar ? (
