@@ -132,6 +132,8 @@ export interface RecordEntry {
   value: string;
   who: string;
   when: string;
+  /** Manager keys of the record holder(s), for logos. */
+  keys: string[];
 }
 
 /** All-time league records from completed games. `name` maps a manager key to a display name. */
@@ -161,11 +163,11 @@ export function recordBook(games: Game[], name: (key: string) => string): Record
   }
 
   return [
-    { label: "Highest score", value: hi.pts.toFixed(1), who: name(hi.who), when: `${when(hi.g)} vs ${name(hi.opp)}` },
-    { label: "Lowest score", value: lo.pts.toFixed(1), who: name(lo.who), when: `${when(lo.g)} vs ${name(lo.opp)}` },
-    { label: "Biggest blowout", value: `+${(blow.pts - blow.oppPts).toFixed(1)}`, who: name(blow.who), when: `${when(blow.g)} vs ${name(blow.opp)}` },
-    { label: "Closest game", value: Math.abs(close.aPts - close.bPts).toFixed(1), who: `${name(close.a)} vs ${name(close.b)}`, when: when(close) },
-    { label: "Most combined points", value: (comb.aPts + comb.bPts).toFixed(1), who: `${name(comb.a)} vs ${name(comb.b)}`, when: when(comb) },
-    { label: "Longest win streak", value: `${best.len} games`, who: name(best.who), when: `through ${when(best.end)}` },
+    { label: "Highest score", value: hi.pts.toFixed(1), who: name(hi.who), when: `${when(hi.g)} vs ${name(hi.opp)}`, keys: [hi.who] },
+    { label: "Lowest score", value: lo.pts.toFixed(1), who: name(lo.who), when: `${when(lo.g)} vs ${name(lo.opp)}`, keys: [lo.who] },
+    { label: "Biggest blowout", value: `+${(blow.pts - blow.oppPts).toFixed(1)}`, who: name(blow.who), when: `${when(blow.g)} vs ${name(blow.opp)}`, keys: [blow.who] },
+    { label: "Closest game", value: Math.abs(close.aPts - close.bPts).toFixed(1), who: `${name(close.a)} vs ${name(close.b)}`, when: when(close), keys: [close.a, close.b] },
+    { label: "Most combined points", value: (comb.aPts + comb.bPts).toFixed(1), who: `${name(comb.a)} vs ${name(comb.b)}`, when: when(comb), keys: [comb.a, comb.b] },
+    { label: "Longest win streak", value: `${best.len} games`, who: name(best.who), when: `through ${when(best.end)}`, keys: [best.who] },
   ];
 }

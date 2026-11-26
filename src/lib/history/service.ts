@@ -49,3 +49,19 @@ export function managerNames(h: HistoryData): Map<string, { name: string; team: 
   }
   return out;
 }
+
+/**
+ * Sleeper logos for history keys: manager keys (Sleeper user ids) and franchise keys ("roster:N",
+ * using that roster's current owner). Demo data has none (pages fall back to initials).
+ */
+export async function historyLogos(rootLeagueId: string | null, demo: boolean): Promise<Record<string, string | null>> {
+  if (demo || !rootLeagueId) return {};
+  const [users, rosters] = await Promise.all([
+    prisma.leagueUser.findMany({ where: { leagueId: rootLeagueId }, select: { userId: true, avatar: true } }),
+    prisma.roster.findMany({ where: { leagueId: rootLeagueId }, select: { rosterId: true, ownerId: true } }),
+  ]);
+  const byUser = new Map(users.map((u) => [u.userId, u.avatar]));
+  const out: Record<string, string | null> = Object.fromEntries(byUser);
+  for (const r of rosters) out[`roster:${r.rosterId}`] = r.ownerId ? byUser.get(r.ownerId) ?? null : null;
+  return out;
+}
