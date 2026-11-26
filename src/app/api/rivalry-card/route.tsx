@@ -23,7 +23,7 @@ export async function GET(request: Request) {
     (
       <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", background: "#09090b", color: "#fafafa", padding: 56, fontFamily: "sans-serif" }}>
         <div style={{ display: "flex", justifyContent: "space-between", fontSize: 26, color: "#fb923c", letterSpacing: 4 }}>
-          <span>FULL COURT FANTASY · RIVALRY</span>
+          <span>FASTBREAK FANTASY · RIVALRY</span>
           <span style={{ color: "#a1a1aa" }}>{demo ? "DEMO DATA" : h.leagueName}</span>
         </div>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginTop: 60 }}>

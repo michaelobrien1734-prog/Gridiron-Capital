@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"]
 const anton = Anton({ variable: "--font-anton", weight: "400", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: { default: "Full Court Fantasy", template: "%s · Full Court Fantasy" },
+  title: { default: "Fastbreak Fantasy", template: "%s · Fastbreak Fantasy" },
   description:
     "Dynasty and redraft fantasy basketball tools for Sleeper NBA leagues: rankings, power rankings, trades, schedules, injuries and breakouts.",
 };
@@ -27,7 +27,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </a>
         <header className="sticky top-0 z-40 border-b border-white/5 bg-zinc-950/75 backdrop-blur-xl after:absolute after:inset-x-0 after:-bottom-px after:h-px after:bg-gradient-to-r after:from-transparent after:via-orange-500/70 after:to-transparent">
           <nav aria-label="Main" className="mx-auto flex max-w-6xl items-center gap-4 px-4 py-2.5">
-            <Link href="/" aria-label="Full Court Fantasy home" className="shrink-0">
+            <Link href="/" aria-label="Fastbreak Fantasy home" className="shrink-0">
               <Logo />
             </Link>
             {/* SiteNav reads the URL (active link); the fallback is the same links without highlighting. */}
@@ -47,7 +47,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:py-10">{children}</main>
         <footer className="mt-10 border-t border-white/5 bg-zinc-950/60 px-4 py-6 text-center text-xs text-zinc-500">
           <div className="font-[family-name:var(--font-display)] text-lg uppercase tracking-wide text-zinc-300">
-            Full Court <span className="text-orange-500">Fantasy</span>
+            Fastbreak <span className="text-orange-500">Fantasy</span>
           </div>
           <div className="mt-1">Data: Sleeper, NBA stats (nba_api), ESPN positions · Values are our own model estimates.</div>
         </footer>

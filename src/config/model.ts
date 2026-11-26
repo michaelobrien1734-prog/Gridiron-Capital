@@ -1,5 +1,5 @@
 /**
- * Full Court Fantasy model configuration: the single source of truth for every model
+ * Fastbreak Fantasy model configuration: the single source of truth for every model
  * weight and constant. /admin stores overrides in the database that are layered
  * over these defaults; nothing else should hard-code these numbers.
  */

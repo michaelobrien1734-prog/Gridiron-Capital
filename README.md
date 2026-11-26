@@ -1,4 +1,4 @@
-# Full Court Fantasy
+# Fastbreak Fantasy
 
 Dynasty fantasy basketball analytics for Sleeper NBA leagues: league import, 1–450 dynasty rankings,
 player pages, power rankings, pick values and a trade calculator. All values come from our own model.

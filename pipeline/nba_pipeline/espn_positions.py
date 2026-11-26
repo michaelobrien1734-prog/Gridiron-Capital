@@ -15,7 +15,7 @@ import requests
 from .id_mapping import normalize_name
 
 POSITIONS = {1: "PG", 2: "SG", 3: "SF", 4: "PF", 5: "C"}
-HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; hardwood-pipeline)"}
+HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; fastbreak-pipeline)"}
 
 
 def _fetch(season_end_year: int):
