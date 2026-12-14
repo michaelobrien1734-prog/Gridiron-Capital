@@ -12,10 +12,32 @@ const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"]
 /** Condensed display face for big headlines. */
 const anton = Anton({ variable: "--font-anton", weight: "400", subsets: ["latin"] });
 
+const SITE_DESCRIPTION =
+  "The #1 source for dynasty fantasy basketball: accurate dynasty basketball rankings updated every day, a trade calculator built on real player values, title odds and league tools for Sleeper, ESPN and Fantrax.";
+
 export const metadata: Metadata = {
-  title: { default: "Fastbreak Fantasy", template: "%s · Fastbreak Fantasy" },
-  description:
-    "Dynasty and redraft fantasy basketball tools for Sleeper NBA leagues: rankings, power rankings, trades, schedules, injuries and breakouts.",
+  metadataBase: new URL("https://www.fastbreakfantasy.com"),
+  title: {
+    default: "Fastbreak Fantasy | Dynasty Fantasy Basketball Rankings & Trade Calculator",
+    template: "%s · Fastbreak Fantasy",
+  },
+  description: SITE_DESCRIPTION,
+  keywords: [
+    "dynasty basketball rankings",
+    "dynasty fantasy basketball",
+    "fantasy basketball rankings",
+    "dynasty basketball trade calculator",
+    "fantasy basketball trade calculator",
+    "NBA dynasty rankings",
+    "Sleeper fantasy basketball",
+  ],
+  openGraph: {
+    type: "website",
+    siteName: "Fastbreak Fantasy",
+    url: "/",
+    title: "Fastbreak Fantasy | Dynasty Fantasy Basketball Rankings & Trade Calculator",
+    description: SITE_DESCRIPTION,
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

@@ -1,4 +1,5 @@
 import { isPublicSite } from "@/lib/public-site";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -20,6 +21,9 @@ const TOOLS: { href: string; title: string; blurb: string; icon: React.ReactNode
   { href: "/rivalries", title: "Rivalries", blurb: "Head-to-head history and shareable cards.", icon: <path d="M14.5 17.5 3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2" /> },
   { href: "/halloffame", title: "Hall of Fame", blurb: "Banners, records and all-time legends.", icon: <path d="M6 9a6 6 0 1 0 12 0A6 6 0 0 0 6 9ZM8.5 14 7 22l5-3 5 3-1.5-8" /> },
 ];
+
+// Point search engines at www.fastbreakfantasy.com rather than the vercel.app copies.
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default function Home() {
   return (
@@ -112,6 +116,30 @@ export default function Home() {
             </li>
           ))}
         </ul>
+      </section>
+
+      {/* ---------- ABOUT (also what search engines read) ---------- */}
+      <section aria-labelledby="about" className="relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-orange-500/[0.08] via-white/[0.02] to-transparent p-6 sm:p-10">
+        <span className="text-xs font-semibold uppercase tracking-[0.2em] text-orange-300">About Fastbreak Fantasy</span>
+        <h2 id="about" className="mt-3 font-[family-name:var(--font-display)] text-4xl uppercase leading-none tracking-tight sm:text-5xl">
+          The <span className="text-orange-400">#1 source</span> for dynasty fantasy basketball
+        </h2>
+        <div className="mt-6 grid gap-6 text-zinc-300 md:grid-cols-2">
+          <p>
+            Fastbreak Fantasy is built for dynasty fantasy basketball managers who want an edge. Our{" "}
+            <Link href="/rankings" className="font-semibold text-white underline decoration-orange-500/60 underline-offset-4 hover:text-orange-300">dynasty basketball rankings</Link>{" "}
+            value every NBA player with a five-year projection built from 25 years of NBA history: scoring rate, minutes, age, injury
+            history and how similar players developed. They update every
+            morning with the latest stats, so you&apos;re never working from stale numbers.
+          </p>
+          <p>
+            Our{" "}
+            <Link href="/trade" className="font-semibold text-white underline decoration-orange-500/60 underline-offset-4 hover:text-orange-300">dynasty trade calculator</Link>{" "}
+            runs on those same values, so you know who wins a deal before you send it: stud-adjusted verdicts, draft pick values and how the
+            trade moves your team in your league&apos;s power rankings. Import your Sleeper, ESPN or Fantrax league and every tool uses your
+            scoring, rosters and settings.
+          </p>
+        </div>
       </section>
 
       {/* ---------- LEAGUES ---------- */}
