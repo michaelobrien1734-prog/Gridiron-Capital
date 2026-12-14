@@ -12,6 +12,6 @@ $env:DATABASE_URL = (($line -split '=', 2)[1]).Trim().Trim('"').Trim("'")
 New-Item -ItemType Directory -Force (Join-Path $app "logs") | Out-Null
 $log = Join-Path $app "logs\daily-last.log"
 "Started $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')" | Out-File $log -Encoding utf8
-& npm.cmd run daily *>> $log
+cmd /c "npm run daily >> `"$log`" 2>&1"
 "Finished $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') exit=$LASTEXITCODE" | Out-File $log -Append -Encoding utf8
 exit $LASTEXITCODE
