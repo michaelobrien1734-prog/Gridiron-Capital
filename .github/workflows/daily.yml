@@ -2,10 +2,10 @@
 # Needs one GitHub secret: DATABASE_URL (the hosted database's connection string).
 name: Daily update
 
+# The daily schedule is off: stats.nba.com blocks GitHub's servers, so every scheduled run failed.
+# The daily update now runs from a Windows scheduled task on the owner's PC (scripts/daily-local.ps1).
 on:
-  schedule:
-    - cron: "0 11 * * *" # 11:00 UTC = 6 AM ET, after the night's games are final
-  workflow_dispatch: # "Run workflow" button for a manual refresh
+  workflow_dispatch: # "Run workflow" button, kept for manual tries
 
 jobs:
   update:

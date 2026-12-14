@@ -61,3 +61,6 @@ __pycache__/
 
 .vercel
 .env*
+
+# local daily-update logs
+logs/
