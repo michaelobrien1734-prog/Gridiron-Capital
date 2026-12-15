@@ -3,6 +3,7 @@ import { GLYPHS, PageHero } from "@/components/PageHero";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
+import { FantasyTeamLogo } from "@/components/FantasyTeamLogo";
 import { RefreshButton } from "@/components/RefreshButton";
 import { WhatIfSimulator } from "@/components/WhatIfSimulator";
 import { prisma } from "@/lib/db";
@@ -14,7 +15,8 @@ export const metadata: Metadata = { title: "Championship Simulator" };
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 const pct = (x: number, d = 1) => (x >= 0.9995 ? ">99.9%" : x > 0 && x < 0.0005 ? "<0.1%" : `${(x * 100).toFixed(d)}%`);
 const ordinal = (n: number) => `${n}${["th", "st", "nd", "rd"][((n % 100) - 20) % 10] ?? ["th", "st", "nd", "rd"][n % 100] ?? "th"}`;
-const SERIES = "#3987e5"; // validated series-1 blue (dark)
+/** Brand green for bars and the finish heatmap. */
+const heat = (p: number) => (p > 0.005 ? `rgba(105, 190, 40, ${0.12 + 0.7 * Math.min(1, p / 0.5)})` : "transparent");
 
 export default async function SimulatorPage({ searchParams }: PageProps<"/simulator">) {
   await connection();
@@ -50,7 +52,7 @@ export default async function SimulatorPage({ searchParams }: PageProps<"/simula
   const n = teams.length;
   const maxChamp = Math.max(...teams.map((t) => t.champ), 0.01);
   const hoursOld = hoursSince(data.league.lastSyncedAt);
-  const weekOver = (sim.currentWeekDaysLeft ?? 1) === 0;
+  const weekOver = (sim.currentWeekGamesLeft ?? 1) === 0;
 
   return (
     <div className="space-y-6">
@@ -62,9 +64,9 @@ export default async function SimulatorPage({ searchParams }: PageProps<"/simula
           {new Date(sim.generatedAt).toLocaleString("en-US", { timeZone: "America/New_York", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })} ET.
         </p>
         {leagues.length > 1 && (
-          <div className="flex flex-wrap gap-1 pt-1 text-sm">
+          <div className="flex flex-wrap gap-1 rounded-full bg-black/30 p-1 text-sm ring-1 ring-white/5">
             {leagues.map((l) => (
-              <Link key={l.id} href={`/simulator?league=${l.id}`} className={`rounded-md px-3 py-1 ${l.id === leagueId ? "bg-orange-500 font-medium text-zinc-950" : "text-zinc-300 hover:bg-zinc-800"}`}>{l.name}</Link>
+              <Link key={l.id} href={`/simulator?league=${l.id}`} className={`rounded-full px-3 py-1 font-medium transition ${l.id === leagueId ? "bg-brand-500 text-zinc-950" : "text-zinc-300 hover:bg-white/10"}`}>{l.name}</Link>
             ))}
           </div>
         )}
@@ -77,7 +79,35 @@ export default async function SimulatorPage({ searchParams }: PageProps<"/simula
         </div>
       )}
 
-      <section className="grid gap-4 lg:grid-cols-[3fr_2fr]" aria-labelledby="odds">
+      {teams[0] && (
+        <section className="grid gap-4 sm:grid-cols-3" aria-label="Favorites">
+          {teams.slice(0, 3).map((t, i) => (
+            <div key={t.rosterId} className={`fcf-card relative overflow-hidden p-5 ${i === 0 ? "ring-1 ring-brand-500/50" : ""}`}>
+              {i === 0 && <div aria-hidden className="absolute -right-10 -top-10 h-32 w-32 rounded-full bg-brand-500/25 blur-3xl" />}
+              <div className="flex items-center gap-3">
+                <span className={`fcf-medal fcf-medal-${i + 1}`}>{i + 1}</span>
+                <FantasyTeamLogo src={t.avatar} name={t.name} size={48} />
+                <div className="min-w-0">
+                  <Link href={`/league/${leagueId}/team/${t.rosterId}`} className="block truncate text-lg font-bold hover:text-brand-400">{t.name}</Link>
+                  <div className="text-sm text-zinc-400">{t.record}{t.owner ? ` · @${t.owner}` : ""}</div>
+                </div>
+              </div>
+              <div className="mt-4 flex items-end justify-between">
+                <div>
+                  <div className="fcf-label">Title odds</div>
+                  <div className="font-[family-name:var(--font-display)] text-4xl tracking-tight text-white">{pct(t.champ)}</div>
+                </div>
+                <div className="text-right text-sm text-zinc-400">
+                  <div>Playoffs <span className="font-mono font-semibold text-zinc-100">{pct(t.playoff, 0)}</span></div>
+                  <div>Finals <span className="font-mono font-semibold text-zinc-100">{pct(t.finals, 0)}</span></div>
+                </div>
+              </div>
+            </div>
+          ))}
+        </section>
+      )}
+
+      <section className="grid gap-4" aria-labelledby="odds">
         <div className="overflow-x-auto fcf-card">
           <h2 id="odds" className="sr-only">Odds by team</h2>
           <table className="w-full text-sm">
@@ -95,31 +125,42 @@ export default async function SimulatorPage({ searchParams }: PageProps<"/simula
             </thead>
             <tbody>
               {teams.map((t) => (
-                <tr key={t.rosterId} className="border-t border-zinc-800/70">
-                  <td className="px-3 py-1.5 font-medium">
-                    <Link href={`/league/${leagueId}/team/${t.rosterId}`} className="hover:text-orange-400">{t.name}</Link>
+                <tr key={t.rosterId} className="border-t border-white/5">
+                  <td className="px-3 py-2.5">
+                    <span className="flex items-center gap-3">
+                      <FantasyTeamLogo src={t.avatar} name={t.name} size={36} />
+                      <span className="min-w-0">
+                        <Link href={`/league/${leagueId}/team/${t.rosterId}`} className="block max-w-[11rem] truncate font-semibold text-zinc-100 hover:text-brand-400">{t.name}</Link>
+                        {t.owner && <span className="block text-xs text-zinc-500">@{t.owner}</span>}
+                      </span>
+                    </span>
                   </td>
-                  <td className="px-2 py-1.5 text-center font-mono text-xs">{t.record}</td>
-                  <td className="px-2 py-1.5 text-right font-mono">{t.expectedWins.toFixed(1)}</td>
-                  <td className="px-2 py-1.5 text-right font-mono">{t.expectedRank.toFixed(1)}</td>
-                  <td className="px-2 py-1.5 text-right font-mono">{pct(t.playoff, 0)}</td>
-                  <td className="px-2 py-1.5 text-right font-mono">{pct(t.bye, 0)}</td>
-                  <td className="px-2 py-1.5 text-right font-mono">{pct(t.finals, 0)}</td>
-                  <td className="px-2 py-1.5 text-right font-mono font-semibold" title={`±${(t.champErr * 100).toFixed(1)} pts simulation error`}>{pct(t.champ)}</td>
+                  <td className="px-2 py-2.5 text-center font-mono text-sm text-zinc-300">{t.record}</td>
+                  <td className="px-2 py-2.5 text-right font-mono">{t.expectedWins.toFixed(1)}</td>
+                  <td className="px-2 py-2.5 text-right font-mono">{t.expectedRank.toFixed(1)}</td>
+                  <td className="px-2 py-2.5 text-right font-mono">{pct(t.playoff, 0)}</td>
+                  <td className="px-2 py-2.5 text-right font-mono">{pct(t.bye, 0)}</td>
+                  <td className="px-2 py-2.5 text-right font-mono">{pct(t.finals, 0)}</td>
+                  <td className="px-3 py-2.5 text-right" title={`±${(t.champErr * 100).toFixed(1)} pts simulation error`}>
+                    <span className="rounded-md bg-brand-500/15 px-2 py-0.5 font-mono font-bold text-brand-300">{pct(t.champ)}</span>
+                  </td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
 
-        <figure className="fcf-card p-4">
-          <figcaption className="mb-3 text-sm font-semibold uppercase tracking-wide text-zinc-400">Championship odds</figcaption>
-          <ul className="space-y-1.5" role="list">
+        <figure className="fcf-card p-5">
+          <figcaption className="fcf-label mb-4">Championship odds</figcaption>
+          <ul className="grid gap-x-10 gap-y-2.5 md:grid-cols-2" role="list">
             {teams.map((t) => (
-              <li key={t.rosterId} className="grid grid-cols-[minmax(0,9rem)_1fr_3.5rem] items-center gap-2 text-sm" title={`${t.name}: ${pct(t.champ)} ± ${(t.champErr * 100).toFixed(1)} pts`}>
-                <span className="truncate text-zinc-300">{t.name}</span>
-                <span className="h-3 rounded-r" style={{ width: `${Math.max(0.5, (t.champ / maxChamp) * 100)}%`, backgroundColor: SERIES }} aria-hidden />
-                <span className="text-right font-mono text-xs">{pct(t.champ)}</span>
+              <li key={t.rosterId} className="grid grid-cols-[1.75rem_minmax(0,8rem)_1fr_3.75rem] items-center gap-2.5 text-sm" title={`${t.name}: ${pct(t.champ)} ± ${(t.champErr * 100).toFixed(1)} pts`}>
+                <FantasyTeamLogo src={t.avatar} name={t.name} size={28} />
+                <span className="truncate font-medium text-zinc-200">{t.name}</span>
+                <span className="h-3 overflow-hidden rounded-full bg-white/5" aria-hidden>
+                  <span className="block h-full rounded-full bg-gradient-to-r from-brand-600 to-brand-300" style={{ width: `${Math.max(1, (t.champ / maxChamp) * 100)}%` }} />
+                </span>
+                <span className="text-right font-mono text-sm font-semibold">{pct(t.champ)}</span>
               </li>
             ))}
           </ul>
@@ -132,23 +173,28 @@ export default async function SimulatorPage({ searchParams }: PageProps<"/simula
           <h2 id="week" className="fcf-h2">
             Week {sim.currentWeek} matchups{weekOver && <span className="ml-2 text-sm font-normal text-zinc-400">(games finished, waiting for Sleeper to finalize)</span>}
           </h2>
-          <ul className="grid gap-2 md:grid-cols-2">
+          <ul className="grid gap-4 md:grid-cols-2">
             {data.matchups.map((m) => (
-              <li key={m.a.rosterId} className="fcf-card p-3 text-sm">
+              <li key={m.a.rosterId} className="fcf-card p-4">
                 {[{ t: m.a, p: m.pA }, { t: m.b, p: 1 - m.pA }].map(({ t, p }) => (
-                  <div key={t.rosterId} className="flex items-center gap-2 py-0.5">
-                    <span className="min-w-0 flex-1 truncate">{t.name}</span>
-                    <span className="font-mono text-xs text-zinc-400">
-                      {weekOver ? `${Math.round(t.banked)} final` : `${Math.round(t.banked)} so far → ~${Math.round(t.projectedFinal)}`}
+                  <div key={t.rosterId} className="flex items-center gap-3 py-1.5">
+                    <FantasyTeamLogo src={t.avatar} name={t.name} size={40} />
+                    <span className="min-w-0 flex-1">
+                      <span className={`block truncate font-semibold ${p >= 0.5 ? "text-zinc-50" : "text-zinc-300"}`}>{t.name}</span>
+                      <span className="block font-mono text-xs text-zinc-500">
+                        {t.record ? `${t.record} · ` : ""}{weekOver ? `${Math.round(t.banked)} final` : `${Math.round(t.banked)} so far → ~${Math.round(t.projectedFinal)}`}
+                      </span>
                     </span>
-                    <span className={`w-12 text-right font-mono font-semibold ${p >= 0.5 ? "text-emerald-400" : "text-zinc-300"}`}>
+                    <span className={`min-w-[3.5rem] rounded-lg px-2 py-1 text-center font-mono text-lg font-bold ${p >= 0.5 ? "bg-brand-500/15 text-brand-300" : "text-zinc-400"}`}>
                       {weekOver ? (p >= 0.5 ? "W" : "L") : `${Math.round(p * 100)}%`}
                     </span>
                   </div>
                 ))}
-                <div className="mt-1 flex h-1.5 overflow-hidden rounded bg-zinc-800" aria-hidden>
-                  <div style={{ width: `${m.pA * 100}%`, backgroundColor: SERIES }} />
-                </div>
+                {!weekOver && (
+                  <div className="mt-2 flex h-2 overflow-hidden rounded-full bg-zinc-700/60" aria-hidden>
+                    <div className="rounded-full bg-gradient-to-r from-brand-600 to-brand-300" style={{ width: `${m.pA * 100}%` }} />
+                  </div>
+                )}
               </li>
             ))}
           </ul>
@@ -164,17 +210,22 @@ export default async function SimulatorPage({ searchParams }: PageProps<"/simula
               <tr>
                 <th className="px-3 py-2 text-left">Team</th>
                 {Array.from({ length: n }, (_, i) => (
-                  <th key={i} className={`px-1 py-2 text-center ${i < sim.playoffTeams ? "text-emerald-400" : ""}`}>{ordinal(i + 1)}</th>
+                  <th key={i} className={`px-1 py-2 text-center ${i < sim.playoffTeams ? "text-brand-300" : ""}`}>{ordinal(i + 1)}</th>
                 ))}
               </tr>
             </thead>
             <tbody>
               {[...teams].sort((a, b) => a.expectedRank - b.expectedRank).map((t) => (
-                <tr key={t.rosterId} className="border-t border-zinc-800/70">
-                  <td className="px-3 py-1.5 font-medium">{t.name}</td>
+                <tr key={t.rosterId} className="border-t border-white/5">
+                  <td className="px-3 py-2">
+                    <span className="flex items-center gap-2.5">
+                      <FantasyTeamLogo src={t.avatar} name={t.name} size={28} />
+                      <span className="max-w-[10rem] truncate font-medium">{t.name}</span>
+                    </span>
+                  </td>
                   {t.finish.map((p, i) => (
                     <td key={i} className="px-1 py-1 text-center">
-                      <div className="rounded py-0.5 font-mono text-xs text-zinc-50" style={{ backgroundColor: p > 0.005 ? `rgba(57,135,229,${0.1 + 0.8 * Math.min(1, p / 0.5)})` : "transparent" }}>
+                      <div className="rounded-md py-1 font-mono text-xs text-zinc-50" style={{ backgroundColor: heat(p) }}>
                         {p > 0.005 ? `${Math.round(p * 100)}%` : p > 0 ? "<1%" : "—"}
                       </div>
                     </td>

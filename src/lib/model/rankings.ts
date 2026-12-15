@@ -1,7 +1,7 @@
 /** Normalization, overall / positional ranks and tiers. Pure functions. */
 import type { ModelConfig } from "@/config/model";
 
-export const POSITIONS = ["PG", "SG", "SF", "PF", "C"] as const;
+export const POSITIONS = ["QB", "RB", "WR", "TE"] as const;
 export type Position = (typeof POSITIONS)[number];
 
 /** Scale raw values to 0..scaleMax (top player = scaleMax). */

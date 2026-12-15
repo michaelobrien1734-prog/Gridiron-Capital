@@ -2,7 +2,7 @@ import { connection } from "next/server";
 import { yahooMyLeagues } from "@/lib/yahoo/league";
 import { YahooError } from "@/lib/yahoo/oauth";
 
-/** The connected Yahoo account's NBA leagues this season. */
+/** The connected Yahoo account's NFL leagues this season. */
 export async function GET() {
   await connection();
   try {

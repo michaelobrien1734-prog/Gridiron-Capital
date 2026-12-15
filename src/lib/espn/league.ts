@@ -1,32 +1,39 @@
 /**
- * ESPN fantasy basketball import (redraft leagues).
+ * ESPN fantasy football import (redraft leagues).
  *
  * ESPN has no official API; this reads the same JSON its website loads. Public leagues ("League
  * viewable to public" in ESPN league settings) need no login. For a private league, set
  * ESPN_S2 and ESPN_SWID in .env (cookies from your own ESPN login) — they're read on the server only.
  */
-import { currentNbaSeason, seasonStartYear } from "@/lib/model/season";
+import { currentNflSeason, seasonStartYear } from "@/lib/model/season";
 import type { ExternalLeague, Slot } from "@/lib/league/save-external";
 
-const BASE = "https://lm-api-reads.fantasy.espn.com/apis/v3/games/fba/seasons";
+const BASE = "https://lm-api-reads.fantasy.espn.com/apis/v3/games/ffl/seasons";
 
-/** ESPN stat ids → our scoring keys (stats we can't compute are skipped and listed). */
+/**
+ * ESPN football stat ids → our (Sleeper-style) scoring keys. Stats we can't compute (kicking, defense,
+ * IDP, yardage bonuses) are skipped and listed.
+ */
 export const ESPN_STAT_KEY: Record<number, string> = {
-  0: "pts", 1: "blk", 2: "stl", 3: "ast", 4: "oreb", 5: "dreb", 6: "reb", 9: "pf",
-  11: "to", 13: "fgm", 14: "fga", 15: "ftm", 16: "fta", 17: "tpm", 18: "tpa",
+  0: "pass_att", 1: "pass_cmp", 2: "pass_inc", 3: "pass_yd", 4: "pass_td", 19: "pass_2pt", 20: "pass_int", 64: "pass_sack",
+  23: "rush_att", 24: "rush_yd", 25: "rush_td", 26: "rush_2pt",
+  42: "rec_yd", 43: "rec_td", 44: "rec_2pt", 53: "rec",
+  68: "fum", 72: "fum_lost",
 };
 
-/** ESPN lineup slot ids → our slot names. */
+/** ESPN lineup slot ids → our (Sleeper) slot names. Slots we don't use (TQB, P, HC, ER) are left out. */
 export const ESPN_SLOT: Record<number, string> = {
-  0: "PG", 1: "SG", 2: "SF", 3: "PF", 4: "C", 5: "G", 6: "F", 7: "SG/SF", 8: "G/F", 9: "PF/C", 10: "F/C",
-  11: "UTIL", 12: "BN", 13: "IR",
+  0: "QB", 2: "RB", 3: "WRRB_FLEX", 4: "WR", 5: "REC_FLEX", 6: "TE", 7: "SUPER_FLEX",
+  8: "DL", 9: "DL", 10: "LB", 11: "DL", 12: "DB", 13: "DB", 14: "DB", 15: "IDP_FLEX",
+  16: "DEF", 17: "K", 20: "BN", 21: "IR", 23: "FLEX",
 };
 
-/** ESPN pro team ids → NBA abbreviations. */
+/** ESPN pro team ids → NFL abbreviations. */
 export const ESPN_TEAM: Record<number, string> = {
-  1: "ATL", 2: "BOS", 3: "NOP", 4: "CHI", 5: "CLE", 6: "DAL", 7: "DEN", 8: "DET", 9: "GSW", 10: "HOU",
-  11: "IND", 12: "LAC", 13: "LAL", 14: "MIA", 15: "MIL", 16: "MIN", 17: "BKN", 18: "NYK", 19: "ORL", 20: "PHI",
-  21: "PHX", 22: "POR", 23: "SAC", 24: "SAS", 25: "OKC", 26: "UTA", 27: "WAS", 28: "TOR", 29: "MEM", 30: "CHA",
+  1: "ATL", 2: "BUF", 3: "CHI", 4: "CIN", 5: "CLE", 6: "DAL", 7: "DEN", 8: "DET", 9: "GB", 10: "TEN",
+  11: "IND", 12: "KC", 13: "LV", 14: "LAR", 15: "MIA", 16: "MIN", 17: "NE", 18: "NO", 19: "NYG", 20: "NYJ",
+  21: "PHI", 22: "ARI", 23: "PIT", 24: "LAC", 25: "SF", 26: "SEA", 27: "TB", 28: "WAS", 29: "CAR", 30: "JAX",
+  33: "BAL", 34: "HOU",
 };
 
 export class EspnError extends Error {
@@ -104,7 +111,7 @@ export function parseEspnLeague(leagueId: string, j: EspnLeagueJson): ExternalLe
       fpts: rec.pointsFor ?? null,
       players: (t.roster?.entries ?? []).map((e) => {
         const p = e.playerPoolEntry?.player;
-        const slotName = ESPN_SLOT[e.lineupSlotId ?? 12];
+        const slotName = ESPN_SLOT[e.lineupSlotId ?? 20];
         const slot: Slot = slotName === "IR" ? "IR" : slotName === "BN" || slotName == null ? "BENCH" : "STARTER";
         return { name: p?.fullName ?? `ESPN player ${e.playerId}`, team: ESPN_TEAM[p?.proTeamId ?? 0] ?? null, espnId: e.playerId, slot };
       }),
@@ -123,7 +130,7 @@ export function parseEspnLeague(leagueId: string, j: EspnLeagueJson): ExternalLe
   );
 
   const drafted = j.draftDetail?.drafted ?? false;
-  const startYear = j.seasonId ? j.seasonId - 1 : seasonStartYear(currentNbaSeason());
+  const startYear = j.seasonId ?? seasonStartYear(currentNflSeason());
   return {
     id: leagueId,
     name: s.name ?? `ESPN league ${leagueId.replace("espn-", "")}`,
@@ -150,10 +157,10 @@ export function parseEspnLeague(leagueId: string, j: EspnLeagueJson): ExternalLe
   };
 }
 
-/** Fetch an ESPN league for the current NBA season. */
+/** Fetch an ESPN league for the current NFL season. */
 export async function fetchEspnLeague(leagueId: string): Promise<ExternalLeague> {
   const id = leagueId.replace(/^espn-/, "");
-  const year = seasonStartYear(currentNbaSeason()) + 1; // ESPN names seasons by their end year
+  const year = seasonStartYear(currentNflSeason()); // ESPN names football seasons by their start year
   const views = ["mSettings", "mTeam", "mRoster", "mMatchupScore", "mStatus"].map((v) => `view=${v}`).join("&");
   const headers: Record<string, string> = { Accept: "application/json" };
   if (process.env.ESPN_S2 && process.env.ESPN_SWID && process.env.PUBLIC_SITE !== "1") headers.Cookie = `espn_s2=${process.env.ESPN_S2}; SWID=${process.env.ESPN_SWID}`;

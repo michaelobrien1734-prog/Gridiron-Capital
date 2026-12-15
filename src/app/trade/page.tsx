@@ -6,9 +6,9 @@ import { prisma } from "@/lib/db";
 import { getModelConfig } from "@/lib/model/config";
 
 export const metadata: Metadata = {
-  title: "Dynasty Basketball Trade Calculator",
+  title: "Dynasty Football Trade Calculator",
   description:
-    "Free dynasty fantasy basketball trade calculator. See who wins a trade with stud-adjusted verdicts, draft pick values and how the deal changes your league's power rankings.",
+    "Free dynasty fantasy football trade calculator. See who wins a trade with stud-adjusted verdicts, draft pick values and how the deal changes your league's power rankings.",
   alternates: { canonical: "/trade" },
 };
 

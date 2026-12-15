@@ -1,49 +1,51 @@
 /**
  * Comparable-player engine (similarity scores, in the spirit of PECOTA / CARMELO).
  *
- * Each player-season is a feature vector: age, size/athleticism (height, weight,
- * wingspan minus height), draft slot, and statistical play style (per-36 scoring,
- * rebounding, playmaking, defense stats, 3PA/FTA rates, usage, efficiency, minutes).
- * For a target we find the nearest historical player-seasons at the same age and
+ * Each player-season is a feature vector: age, size/athleticism (height, weight, 40 time),
+ * draft slot, and statistical role (fantasy points per full game of snaps, snap share, pass /
+ * rush / target volume per full game, efficiency, target share, depth of target).
+ * For a target we find the nearest historical player-seasons at the same position and age and
  * look at what actually happened to those players over the following seasons.
  * Pure functions: no DB access.
  */
 import type { ModelConfig } from "@/config/model";
 
 export interface SeasonFeatures {
-  nbaId: number;
+  gsisId: string;
   name: string;
-  /** Start year of the season (2019 for 2019-20). */
+  position: string;
+  /** Season year (2025). */
   year: number;
   age: number;
-  minutes: number;
-  mpg: number;
-  /** Fantasy points per 36 minutes under the active scoring (box-score totals). */
-  fp36: number;
-  pts36: number;
-  reb36: number;
-  ast36: number;
-  stl36: number;
-  blk36: number;
-  fg3a36: number;
-  fta36: number;
-  tov36: number;
-  usg: number | null;
-  ts: number | null;
+  /** Snap-games × 100 (sum of per-game snap share in percent). */
+  snaps: number;
+  /** Average snap share per game played (%). */
+  snap: number;
+  /** Fantasy points per full game of snaps under the active scoring. */
+  fp100: number;
+  /** Pass attempts / carries / targets per full game of snaps. */
+  pass100: number;
+  rush100: number;
+  tgt100: number;
+  ypa: number | null; // passing yards per attempt
+  ypc: number | null; // rushing yards per carry
+  ypt: number | null; // receiving yards per target
+  tgtShare: number | null;
+  adot: number | null; // air yards per target
   heightIn: number | null;
   weightLb: number | null;
-  wingspanPlus: number | null; // wingspan − height (in), from the draft combine
+  forty: number | null; // combine 40-yard dash
   pick: number | null; // overall draft pick; null = undrafted
-  /** First NBA season for this player (rookie year). */
+  /** First NFL season for this player (rookie year). */
   rookie: boolean;
 }
 
 export type FeatureKey =
-  | "age" | "mpg" | "fp36" | "pts36" | "reb36" | "ast36" | "stl36" | "blk36" | "fg3a36" | "fta36"
-  | "tov36" | "usg" | "ts" | "heightIn" | "weightLb" | "wingspanPlus" | "pickScore";
+  | "age" | "snap" | "fp100" | "pass100" | "rush100" | "tgt100" | "ypa" | "ypc" | "ypt" | "tgtShare"
+  | "adot" | "heightIn" | "weightLb" | "forty" | "pickScore";
 
 export interface Comp {
-  nbaId: number;
+  gsisId: string;
   name: string;
   year: number;
   age: number;
@@ -52,12 +54,12 @@ export interface Comp {
 }
 
 export interface Trajectory {
-  /** For t = 1..horizon: multiplicative growth of per-36 production vs the base season. */
+  /** For t = 1..horizon: multiplicative growth of per-snap production vs the base season. */
   rateGrowth: (number | null)[];
-  /** For t = 1..horizon: expected change in minutes per game vs the base season (0 mpg if out of the league). */
-  mpgDelta: (number | null)[];
-  /** For t = 1..horizon: comps' actual minutes per game (0 if out of the league): the role their talent earned. */
-  mpgLevel: (number | null)[];
+  /** For t = 1..horizon: expected change in snap share vs the base season (0 if out of the league). */
+  snapDelta: (number | null)[];
+  /** For t = 1..horizon: comps' actual snap share (0 if out of the league): the role their talent earned. */
+  snapLevel: (number | null)[];
   /**
    * For t = 1..horizon: spread of comps' actual outcomes (FP per game, 0 if out of the league) as
    * ratios to their median: ceiling = 80th percentile / median, floor = 20th percentile / median.
@@ -74,16 +76,16 @@ export interface Trajectory {
 
 /**
  * A comp's starting rate, blended like the target's (base season 2:1 with the season before,
- * by minutes). Measuring growth from one selected season would bake in regression to the mean.
+ * by snaps). Measuring growth from one selected season would bake in regression to the mean.
  */
 export function blendedBaseRate(seasons: Map<number, SeasonFeatures>, year: number): number {
   const base = seasons.get(year);
   if (!base) return 0;
   const prev = seasons.get(year - 1);
-  if (!prev || prev.minutes <= 0) return base.fp36;
-  const wb = 2 * base.minutes;
-  const wp = prev.minutes;
-  return (wb * base.fp36 + wp * prev.fp36) / (wb + wp);
+  if (!prev || prev.snaps <= 0) return base.fp100;
+  const wb = 2 * base.snaps;
+  const wp = prev.snaps;
+  return (wb * base.fp100 + wp * prev.fp100) / (wb + wp);
 }
 
 /** Weighted percentile (q in 0..1) of outcomes. */
@@ -98,7 +100,8 @@ export function weightedPercentile(xs: { w: number; fpg: number }[], q: number):
   return sorted.at(-1)?.fpg ?? 0;
 }
 
-export const pickScore = (pick: number | null) => Math.log(pick ?? 75);
+/** Log of the overall pick; undrafted counts like pick 300. */
+export const pickScore = (pick: number | null) => Math.log(pick ?? 300);
 
 function featureValue(f: SeasonFeatures, k: FeatureKey): number | null {
   if (k === "pickScore") return pickScore(f.pick);
@@ -140,13 +143,13 @@ export function distance(
 
 /**
  * Find comps for a target and summarize their next `horizon` seasons.
- * `history` maps nbaId -> that player's seasons by start year (to look up the future).
+ * `history` maps gsisId -> that player's seasons by start year (to look up the future).
  * `lastCompletedYear` bounds what "future" we can observe.
  */
 export function findComps(opts: {
   target: SeasonFeatures;
   pool: SeasonFeatures[];
-  history: Map<number, Map<number, SeasonFeatures>>;
+  history: Map<string, Map<number, SeasonFeatures>>;
   weights: Partial<Record<FeatureKey, number>>;
   scales: Record<FeatureKey, { mean: number; sd: number }>;
   lastCompletedYear: number;
@@ -159,20 +162,20 @@ export function findComps(opts: {
 
   const candidates: Comp[] = [];
   for (const c of pool) {
-    if (c.nbaId === target.nbaId) continue;
+    if (c.gsisId === target.gsisId || c.position !== target.position) continue;
     if (Math.abs(c.age - target.age) > cfg.maxAgeGap) continue;
     if (c.year + 1 > lastCompletedYear) continue; // need at least one observed future season
     const d = distance(target, c, weights, scales);
     if (!Number.isFinite(d)) continue;
-    candidates.push({ nbaId: c.nbaId, name: c.name, year: c.year, age: c.age, distance: d, weight: 0 });
+    candidates.push({ gsisId: c.gsisId, name: c.name, year: c.year, age: c.age, distance: d, weight: 0 });
   }
   candidates.sort((a, b) => a.distance - b.distance);
   // One season per comp player (their closest), then take the K nearest.
-  const seen = new Set<number>();
+  const seen = new Set<string>();
   const comps: Comp[] = [];
   for (const c of candidates) {
-    if (seen.has(c.nbaId)) continue;
-    seen.add(c.nbaId);
+    if (seen.has(c.gsisId)) continue;
+    seen.add(c.gsisId);
     comps.push(c);
     if (comps.length >= cfg.k) break;
   }
@@ -180,8 +183,8 @@ export function findComps(opts: {
   for (const c of comps) c.weight = Math.exp(-0.5 * (c.distance / h) ** 2);
 
   const rateGrowth: (number | null)[] = [];
-  const mpgDelta: (number | null)[] = [];
-  const mpgLevel: (number | null)[] = [];
+  const snapDelta: (number | null)[] = [];
+  const snapLevel: (number | null)[] = [];
   const ceilingRatio: (number | null)[] = [];
   const floorRatio: (number | null)[] = [];
   const stillPlaying: (number | null)[] = [];
@@ -191,27 +194,27 @@ export function findComps(opts: {
     for (const c of comps) {
       const futureYear = c.year + t;
       if (futureYear > lastCompletedYear) continue; // unobserved future
-      const base = history.get(c.nbaId)?.get(c.year);
+      const base = history.get(c.gsisId)?.get(c.year);
       if (!base) continue;
-      const baseRate = blendedBaseRate(history.get(c.nbaId)!, c.year);
-      const fut = history.get(c.nbaId)?.get(futureYear);
-      const mpgFuture = fut ? fut.mpg : 0; // not in the league that season
-      mNum += c.weight * (mpgFuture - base.mpg);
-      lNum += c.weight * mpgFuture;
+      const baseRate = blendedBaseRate(history.get(c.gsisId)!, c.year);
+      const fut = history.get(c.gsisId)?.get(futureYear);
+      const snapFuture = fut ? fut.snap : 0; // not in the league that season
+      mNum += c.weight * (snapFuture - base.snap);
+      lNum += c.weight * snapFuture;
       // Outcome relative to where the comp started, so comps at different levels are comparable.
-      const baseFpg = (baseRate * base.mpg) / 36;
-      if (baseFpg > 0) outcomes.push({ w: c.weight, fpg: (fut ? (fut.fp36 * fut.mpg) / 36 : 0) / baseFpg });
+      const baseFpg = (baseRate * base.snap) / 100;
+      if (baseFpg > 0) outcomes.push({ w: c.weight, fpg: (fut ? (fut.fp100 * fut.snap) / 100 : 0) / baseFpg });
       mDen += c.weight;
       if (fut) pNum += c.weight;
-      if (fut && fut.minutes >= cfg.minFutureMinutes && baseRate > 0 && fut.fp36 > 0) {
+      if (fut && fut.snaps >= cfg.minFutureSnaps && baseRate > 0 && fut.fp100 > 0) {
         const ageFix = ageCurve ? Math.log(ageCurve(target.age, t) / ageCurve(c.age, t)) : 0;
-        gNum += c.weight * (Math.log(fut.fp36 / baseRate) + ageFix);
+        gNum += c.weight * (Math.log(fut.fp100 / baseRate) + ageFix);
         gDen += c.weight;
       }
     }
     rateGrowth.push(gDen >= cfg.minWeight ? Math.exp(gNum / gDen) : null);
-    mpgDelta.push(mDen >= cfg.minWeight ? mNum / mDen : null);
-    mpgLevel.push(mDen >= cfg.minWeight ? lNum / mDen : null);
+    snapDelta.push(mDen >= cfg.minWeight ? mNum / mDen : null);
+    snapLevel.push(mDen >= cfg.minWeight ? lNum / mDen : null);
     if (mDen >= cfg.minWeight && outcomes.length >= 5) {
       const p20 = weightedPercentile(outcomes, 0.2);
       const p50 = weightedPercentile(outcomes, 0.5);
@@ -231,5 +234,5 @@ export function findComps(opts: {
   const ws = comps.map((c) => c.weight);
   const s1 = ws.reduce((a, b) => a + b, 0);
   const s2 = ws.reduce((a, b) => a + b * b, 0);
-  return { rateGrowth, mpgDelta, mpgLevel, ceilingRatio, floorRatio, stillPlaying, effectiveN: s2 ? (s1 * s1) / s2 : 0, comps };
+  return { rateGrowth, snapDelta, snapLevel, ceilingRatio, floorRatio, stillPlaying, effectiveN: s2 ? (s1 * s1) / s2 : 0, comps };
 }

@@ -1,4 +1,4 @@
-// Hardwood Fantasy Basketball: database schema.
+// Fastbreak Fantasy Football: database schema.
 // Phase 1 tables: players, leagues, rosters, picks, drafts, sync bookkeeping.
 
 generator client {
@@ -23,19 +23,20 @@ enum RosterSlot {
   TAXI
 }
 
-// ---------- Players (from the daily-cached Sleeper /players/nba) ----------
+// ---------- Players (from the daily-cached Sleeper /players/nfl) ----------
 
 model Player {
   sleeperId        String    @id
-  nbaId            Int?      @unique // filled by the Phase 2 ID mapping
+  gsisId           String?   @unique // filled by the pipeline's ID mapping
+  /// gsis_id as Sleeper reports it (input to the mapping; sometimes missing or stale)
+  sleeperGsisId    String?
   fullName         String
   firstName        String
   lastName         String
   team             String?
   position         String?
-  /// ESPN's primary (first-listed) position; falls back to Sleeper's position.
-  primaryPosition  String?
   espnId           Int?
+  yahooId          Int?
   fantasyPositions String[]
   birthDate        DateTime? @db.Date
   yearsExp         Int?
@@ -52,7 +53,7 @@ model Player {
   jerseyNumber     Int?
   active           Boolean
   searchRank       Int?
-  draftYear        Int? // from nba_api (Phase 2)
+  draftYear        Int? // from nflverse (pipeline)
   draftRound       Int?
   draftPick        Int?
   contractThrough  Int? // optional / manual: no free source
@@ -66,12 +67,12 @@ model Player {
 
 model PlayerIdOverride {
   sleeperId String  @id
-  nbaId     Int     @unique
+  gsisId    String  @unique
   note      String?
 }
 
 model SyncLog {
-  key       String   @id // "sleeper_players", "nba_stats", ...
+  key       String   @id // "sleeper_players", "nfl_stats", ...
   lastRunAt DateTime
   status    String
   detail    String?
@@ -88,7 +89,7 @@ model League {
   scoringType      ScoringType
   scoringSettings  Json
   rosterPositions  String[]
-  slotCounts       Json // {PG:1, G:1, UTIL:2, BN:10, IR:4, TAXI:3}
+  slotCounts       Json // {QB:1, RB:2, WR:3, TE:1, FLEX:2, SUPER_FLEX:1, BN:15, IR:3, TAXI:4}
   settings         Json
   previousLeagueId String?
   avatar           String?
@@ -172,102 +173,117 @@ model Draft {
   @@index([leagueId])
 }
 
-// ---------- NBA stats (written by the Python pipeline) ----------
+// ---------- NFL stats (written by the Python pipeline from nflverse) ----------
 
-model NbaPlayer {
-  nbaId        Int      @id
+model NflPlayer {
+  gsisId       String    @id // NFL GSIS id, e.g. "00-0033873"
+  pfrId        String?
+  espnId       Int?
   firstName    String
   lastName     String
   fullName     String
   team         String?
   position     String?
+  birthDate    DateTime? @db.Date
   draftYear    Int?
   draftRound   Int?
-  draftNumber  Int?
-  fromYear     Int?
-  toYear       Int?
+  draftPick    Int?
+  rookieSeason Int?
+  lastSeason   Int?
   heightIn     Int?
   weightLb     Int?
-  onRoster     Boolean  @default(false)
-  updatedAt    DateTime @updatedAt
+  headshot     String?
+  college      String?
+  updatedAt    DateTime  @updatedAt
 }
 
-/// Season totals + advanced rates. season = "2025-26".
+/// Regular-season totals for skill players (QB/RB/WR/TE). season = "2026".
+/// snapGames = sum of per-game offensive snap share (1.0 = every snap of one game).
 model PlayerSeasonStats {
-  nbaId    Int
-  season   String
-  team     String?
-  age      Int?
-  gp       Int
-  gs       Int    @default(0) // games started (recent seasons only)
-  min      Float // total minutes
-  fgm      Int
-  fga      Int
-  fg3m     Int
-  fg3a     Int
-  ftm      Int
-  fta      Int
-  oreb     Int
-  dreb     Int
-  reb      Int
-  ast      Int
-  stl      Int
-  blk      Int
-  tov      Int
-  pf       Int
-  pts      Int
-  dd2      Int
-  td3      Int
-  tsPct    Float?
-  usgPct   Float?
+  gsisId      String
+  season      String
+  team        String?
+  position    String
+  age         Int?
+  gp          Int
+  snapGames   Float?
+  snapGp      Int     @default(0) // games with snap data
+  passAtt     Int
+  passCmp     Int
+  passYds     Int
+  passTd      Int
+  passInt     Int
+  sacks       Int
+  rushAtt     Int
+  rushYds     Int
+  rushTd      Int
+  targets     Int
+  rec         Int
+  recYds      Int
+  recTd       Int
+  fumLost     Int
+  airYards    Int     @default(0)
+  targetShare Float?
 
-  @@id([nbaId, season])
+  @@id([gsisId, season])
   @@index([season])
 }
 
-/// NBA Draft Combine measurements (inches / lbs / seconds).
+/// NFL Scouting Combine measurements (inches / lbs / seconds).
 model DraftCombine {
-  nbaId          Int    @id
-  season         Int
-  heightNoShoes  Float?
-  weight         Float?
-  wingspan       Float?
-  standingReach  Float?
-  maxVertical    Float?
-  laneAgility    Float?
-  sprint         Float?
+  gsisId    String @id
+  season    Int
+  heightIn  Float?
+  weight    Float?
+  forty     Float?
+  vertical  Float?
+  broadJump Float?
+  cone      Float?
+  shuttle   Float?
+  bench     Int?
 }
 
-/// One row per player per game (used for exact fantasy points incl. bonuses).
+/// One row per player per regular-season game (used for exact fantasy points incl. bonuses).
 model PlayerGameLog {
-  nbaId    Int
-  gameId   String
+  gsisId   String
+  gameId   String // nflverse game_id, e.g. "2026_01_ARI_LAC"
   season   String
+  week     Int
   gameDate DateTime @db.Date
   team     String
-  matchup  String
-  wl       String?
-  min      Float
-  fgm      Int
-  fga      Int
-  fg3m     Int
-  fg3a     Int
-  ftm      Int
-  fta      Int
-  oreb     Int
-  dreb     Int
-  reb      Int
-  ast      Int
-  stl      Int
-  blk      Int
-  tov      Int
-  pf       Int
-  pts      Int
-  dd2      Int
-  td3      Int
+  opponent String
+  position String
+  offSnaps Int?
+  snapPct  Float? // share of the team's offensive snaps, 0..1
+  passAtt  Int
+  passCmp  Int
+  passYds  Int
+  passTd   Int
+  passInt  Int
+  pass2pt  Int
+  sacks    Int
+  passFd   Int
+  rushAtt  Int
+  rushYds  Int
+  rushTd   Int
+  rush2pt  Int
+  rushFd   Int
+  rush40   Int
+  targets  Int
+  rec      Int
+  recYds   Int
+  recTd    Int
+  rec2pt   Int
+  recFd    Int
+  rec40    Int
+  fum      Int
+  fumLost  Int
+  stTd     Int
+  airYards Int      @default(0)
 
-  @@id([nbaId, gameId])
-  @@index([season, nbaId])
+  @@id([gsisId, gameId])
+  @@index([season, gsisId])
+  @@index([season, opponent])
 }
 
 // ---------- Model output ----------
@@ -287,7 +303,7 @@ model ValueSnapshot {
   tier            Int
   redraftTier     Int
   baselineFpg     Float
-  /// {mid, low, high, yearValues, availability, rate36, mpg}: Y1..Y5
+  /// {mid, low, high, yearValues, availability, rate100, snap}: Y1..Y5
   projection      Json
   /// comps, opportunity, injury notes used to explain the projection
   details         Json
@@ -319,18 +335,19 @@ model ModelConfigOverride {
 
 // ---------- Shared data for tools (schedule, matchups, injury history) ----------
 
-/// NBA regular-season schedule (nba_api ScheduleLeagueV2).
-model NbaGame {
-  gameId    String   @id
-  season    String // "2026-27"
+/// NFL schedule (nflverse games.csv), regular season and playoffs.
+model NflGame {
+  gameId    String   @id // "2026_01_ARI_LAC"
+  season    String // "2026"
+  gameType  String // REG, WC, DIV, CON, SB
+  week      Int
   gameDate  DateTime @db.Date // US Eastern date
   home      String
   away      String
-  status    Int // 1 scheduled, 2 live, 3 final
   homeScore Int?
   awayScore Int?
 
-  @@index([season, gameDate])
+  @@index([season, week])
 }
 
 /// Sleeper weekly matchups: one row per roster per week.

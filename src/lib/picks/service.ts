@@ -2,7 +2,7 @@
 import { MODEL_CONFIG } from "@/config/model";
 import { prisma } from "@/lib/db";
 import { getLeagueView } from "@/lib/league/queries";
-import { currentNbaSeason, seasonStartYear } from "@/lib/model/season";
+import { nextDraftSeason } from "@/lib/model/season";
 import { pickCurves, valueMap } from "@/lib/values/queries";
 import { nearestByValue, predictPick } from "./predict";
 
@@ -11,15 +11,15 @@ export async function pickPredictor(leagueId: string) {
   if (!league) return null;
   const [curves, values] = await Promise.all([pickCurves(league.valueProfile), valueMap(league.valueProfile)]);
   const n = league.teams.length;
-  const nextSeason = String(seasonStartYear(currentNbaSeason()) + 1);
+  const nextSeason = nextDraftSeason();
 
   // Ranked players for "worth about the same as…" comparisons.
   const ranked = [...values.values()].filter((v) => v.overallRank <= MODEL_CONFIG.rankings.rankedPlayerCount);
   const names = new Map(
-    (await prisma.player.findMany({ where: { sleeperId: { in: ranked.map((r) => r.sleeperId) } }, select: { sleeperId: true, nbaId: true, fullName: true, team: true } }))
+    (await prisma.player.findMany({ where: { sleeperId: { in: ranked.map((r) => r.sleeperId) } }, select: { sleeperId: true, gsisId: true, fullName: true, team: true } }))
       .map((p) => [p.sleeperId, p]),
   );
-  const comparables = ranked.map((r) => ({ sleeperId: r.sleeperId, nbaId: names.get(r.sleeperId)?.nbaId ?? null, team: names.get(r.sleeperId)?.team ?? null, name: names.get(r.sleeperId)?.fullName ?? r.sleeperId, value: r.dynastyValue }));
+  const comparables = ranked.map((r) => ({ sleeperId: r.sleeperId, gsisId: names.get(r.sleeperId)?.gsisId ?? null, team: names.get(r.sleeperId)?.team ?? null, name: names.get(r.sleeperId)?.fullName ?? r.sleeperId, value: r.dynastyValue }));
 
   const picks = league.teams.flatMap((t) =>
     t.picks.map((p) => {

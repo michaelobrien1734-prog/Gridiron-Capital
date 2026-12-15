@@ -31,13 +31,13 @@ export function parseLeagueInput(provider: Provider, raw: string): string | null
     return m ? m[1] : null;
   }
   if (provider === "espn") {
-    // e.g. https://fantasy.espn.com/basketball/league?leagueId=12345678
+    // e.g. https://fantasy.espn.com/football/league?leagueId=12345678
     const m = s.match(/leagueId=(\d{1,12})/i) ?? s.match(/^(\d{1,12})$/);
     return m ? `espn-${m[1]}` : null;
   }
   if (provider === "yahoo") {
-    // e.g. https://basketball.fantasysports.yahoo.com/nba/12345 or a league key like 466.l.12345
-    const m = s.match(/\/nba\/(\d{1,12})/i) ?? s.match(/\.l\.(\d{1,12})/i) ?? s.match(/^(\d{1,12})$/);
+    // e.g. https://football.fantasysports.yahoo.com/f1/12345 or a league key like 466.l.12345
+    const m = s.match(/\/(?:nfl|f1)\/(\d{1,12})/i) ?? s.match(/\.l\.(\d{1,12})/i) ?? s.match(/^(\d{1,12})$/);
     return m ? `yahoo-${m[1]}` : null;
   }
   // e.g. https://www.fantrax.com/fantasy/league/abc123def456/home

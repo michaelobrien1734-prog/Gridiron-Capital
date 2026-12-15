@@ -13,10 +13,10 @@ export async function marketBoard(profile: string, days = 31) {
   if (!latest) return null;
   const since = new Date(latest.date.getTime() - days * DAY);
   const rows = await prisma.$queryRawUnsafe<
-    { sleeperId: string; date: Date; value: number; rank: number; rate36: number; mpg: number; avail: number; lt: number; reconstructed: boolean }[]
+    { sleeperId: string; date: Date; value: number; rank: number; rate100: number; snap: number; avail: number; lt: number; reconstructed: boolean }[]
   >(
     `SELECT "sleeperId", date, "dynastyValue" AS value, "overallRank" AS rank,
-            (projection->'rate36'->>0)::float8 AS rate36, (projection->'mpg'->>0)::float8 AS mpg,
+            (projection->'rate100'->>0)::float8 AS rate100, (projection->'snap'->>0)::float8 AS snap,
             (projection->'availability'->>0)::float8 AS avail,
             ((projection->'mid'->>2)::float8 + (projection->'mid'->>3)::float8 + (projection->'mid'->>4)::float8) / 3 AS lt,
             reconstructed
@@ -29,14 +29,14 @@ export async function marketBoard(profile: string, days = 31) {
   for (const r of rows) {
     if (!series.has(r.sleeperId)) series.set(r.sleeperId, []);
     series.get(r.sleeperId)!.push({
-      date: iso(r.date), value: r.value, rate36: r.rate36 ?? 0, mpg: r.mpg ?? 0, availability: r.avail ?? 1,
+      date: iso(r.date), value: r.value, rate100: r.rate100 ?? 0, snap: r.snap ?? 0, availability: r.avail ?? 1,
       longTerm: r.lt ?? 0, reconstructed: r.reconstructed,
     });
     if (r.date.getTime() === latest.date.getTime()) rankNow.set(r.sleeperId, r.rank);
   }
   const players = await prisma.player.findMany({
     where: { sleeperId: { in: [...rankNow.keys()] } },
-    select: { sleeperId: true, nbaId: true, fullName: true, team: true, primaryPosition: true, position: true, birthDate: true, injuryStatus: true },
+    select: { sleeperId: true, gsisId: true, fullName: true, team: true, position: true, birthDate: true, injuryStatus: true },
   });
   const latestIso = iso(latest.date);
   const d7 = iso(new Date(latest.date.getTime() - 7 * DAY));
@@ -52,10 +52,10 @@ export async function marketBoard(profile: string, days = 31) {
     const vs = (prev?: SnapPoint) => (prev && cur ? { abs: price(cur.value) - price(prev.value), pct: prev.value > 0 ? (cur.value - prev.value) / prev.value : null, from: prev.date } : null);
     return {
       sleeperId: p.sleeperId,
-      nbaId: p.nbaId,
+      gsisId: p.gsisId,
       name: p.fullName,
       team: p.team,
-      position: p.primaryPosition ?? p.position,
+      position: p.position,
       age,
       injuryStatus: p.injuryStatus,
       rank: rankNow.get(p.sleeperId)!,
@@ -114,7 +114,7 @@ export async function observedTrades(leagueId: string, profile: string) {
   const league = await getLeagueView(leagueId);
   const ids = [...new Set(trades.flatMap((t) => Object.keys(t.adds as Record<string, number>)))];
   const [players, snaps] = await Promise.all([
-    prisma.player.findMany({ where: { sleeperId: { in: ids } }, select: { sleeperId: true, nbaId: true, fullName: true, team: true } }),
+    prisma.player.findMany({ where: { sleeperId: { in: ids } }, select: { sleeperId: true, gsisId: true, fullName: true, team: true } }),
     prisma.valueSnapshot.findMany({ where: { profile, sleeperId: { in: ids } }, select: { sleeperId: true, date: true, dynastyValue: true }, orderBy: { date: "asc" } }),
   ]);
   const name = new Map(players.map((p) => [p.sleeperId, p]));
@@ -137,7 +137,7 @@ export async function observedTrades(leagueId: string, profile: string) {
         team: league?.nameByRoster[rid] ?? `Team ${rid}`,
         players: Object.entries(adds)
           .filter(([, to]) => to === rid)
-          .map(([id]) => ({ sleeperId: id, nbaId: name.get(id)?.nbaId ?? null, team: name.get(id)?.team ?? null, name: name.get(id)?.fullName ?? id, valueThen: valueAt(id, t.createdAt), valueNow: valueNow(id) })),
+          .map(([id]) => ({ sleeperId: id, gsisId: name.get(id)?.gsisId ?? null, team: name.get(id)?.team ?? null, name: name.get(id)?.fullName ?? id, valueThen: valueAt(id, t.createdAt), valueNow: valueNow(id) })),
         picks: picks
           .filter((p) => p.owner_id === rid)
           .map((p) => ({ label: `${p.season} round ${p.round}`, from: league?.nameByRoster[p.roster_id] ?? `Team ${p.roster_id}` })),

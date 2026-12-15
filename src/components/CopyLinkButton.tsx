@@ -12,7 +12,7 @@ export function CopyLinkButton({ path, label = "Copy link" }: { path: string; la
         setCopied(true);
         setTimeout(() => setCopied(false), 1500);
       }}
-      className="rounded-md border border-zinc-700 px-3 py-1.5 text-sm hover:border-orange-400"
+      className="rounded-md border border-zinc-700 px-3 py-1.5 text-sm hover:border-brand-400"
     >
       {copied ? "Copied!" : label}
     </button>

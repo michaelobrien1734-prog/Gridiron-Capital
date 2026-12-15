@@ -1,5 +1,5 @@
 /**
- * Verify every Sleeper NBA endpoint we depend on against a real league.
+ * Verify every Sleeper NFL endpoint we depend on against a real league.
  * Usage: npm run verify:sleeper -- <leagueId> [username]
  */
 import { sleeper } from "../src/lib/sleeper/client";
@@ -18,9 +18,9 @@ async function check(name: string, fn: () => Promise<unknown>, describe: (v: nev
 async function main() {
   const leagueId = process.argv[2];
   if (!leagueId) throw new Error("Pass a league ID");
-  console.log(`Verifying Sleeper NBA endpoints with league ${leagueId}\n`);
+  console.log(`Verifying Sleeper NFL endpoints with league ${leagueId}\n`);
 
-  const state = (await check("/state/nba", sleeper.nbaState, (s: { season: string }) => `season ${s.season}`)) as
+  const state = (await check("/state/nfl", sleeper.nflState, (s: { season: string }) => `season ${s.season}`)) as
     | { season: string }
     | null;
   const league = (await check("/league/{id}", () => sleeper.league(leagueId), (l: { name: string; sport: string }) =>
@@ -39,11 +39,11 @@ async function main() {
     const user = (await check("/user/{username}", () => sleeper.user(username), (u: { user_id: string }) =>
       `user_id ${u.user_id}`)) as { user_id: string } | null;
     if (user) {
-      await check("/user/{id}/leagues/nba/{season}", () => sleeper.userLeagues(user.user_id, state.season),
+      await check("/user/{id}/leagues/nfl/{season}", () => sleeper.userLeagues(user.user_id, state.season),
         (l: unknown[]) => `${l.length} leagues`);
     }
   }
-  await check("/players/nba", sleeper.allPlayers, (p: Record<string, unknown>) => `${Object.keys(p).length} players`);
+  await check("/players/nfl", sleeper.allPlayers, (p: Record<string, unknown>) => `${Object.keys(p).length} players`);
 
   if (league) {
     const s = league.settings;

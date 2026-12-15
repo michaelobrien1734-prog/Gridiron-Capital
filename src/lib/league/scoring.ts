@@ -29,15 +29,20 @@ export function detectScoringType(
 }
 
 const LABELS: Record<string, string> = {
-  pts: "PTS", reb: "REB", ast: "AST", stl: "STL", blk: "BLK", to: "TO",
-  tpm: "3PM", tpa: "3PA", fgm: "FGM", fga: "FGA", ftm: "FTM", fta: "FTA",
-  dd: "Double-double", td: "Triple-double", bonus_pt_40p: "40+ pt bonus",
-  bonus_pt_50p: "50+ pt bonus", tf: "Tech foul", ff: "Flagrant foul",
+  pass_yd: "Pass yd", pass_td: "Pass TD", pass_int: "INT", pass_2pt: "Pass 2pt", pass_att: "Pass att", pass_cmp: "Completion",
+  pass_inc: "Incompletion", pass_sack: "Sacked", pass_fd: "Pass 1st down",
+  rush_yd: "Rush yd", rush_td: "Rush TD", rush_2pt: "Rush 2pt", rush_att: "Carry", rush_fd: "Rush 1st down",
+  rec: "Reception", rec_yd: "Rec yd", rec_td: "Rec TD", rec_2pt: "Rec 2pt", rec_fd: "Rec 1st down",
+  bonus_rec_te: "TE reception bonus", bonus_rec_rb: "RB reception bonus", bonus_rec_wr: "WR reception bonus",
+  fum: "Fumble", fum_lost: "Fumble lost", st_td: "Special teams TD",
 };
+
+/** Only offensive scoring matters to the model (kickers, defenses and IDP aren't modeled). */
+const OFFENSE = /^(pass_|rush_|rec|bonus_|fum|st_td)/;
 
 /** Human-readable summary of non-zero scoring weights. */
 export function describeScoring(scoring: Record<string, number>): string[] {
   return Object.entries(scoring)
-    .filter(([, v]) => v !== 0)
+    .filter(([k, v]) => v !== 0 && OFFENSE.test(k) && !/^bonus_(def|fg|xp|tkl|sack|int)/.test(k))
     .map(([k, v]) => `${LABELS[k] ?? k} ${v > 0 ? "+" : ""}${v}`);
 }

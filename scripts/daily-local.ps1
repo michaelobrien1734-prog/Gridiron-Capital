@@ -1,5 +1,5 @@
 # Runs the daily update from this PC against the hosted (live) database.
-# Used by the Windows scheduled task "Fastbreak Fantasy daily update", because stats.nba.com blocks GitHub's servers.
+# Optional: run the daily update from this PC against the hosted database (e.g. from a Windows scheduled task). The GitHub Action in .github/workflows/daily.yml can do this too.
 # Log of the last run: logs\daily-last.log
 $ErrorActionPreference = "Continue"
 $app = Split-Path -Parent $PSScriptRoot

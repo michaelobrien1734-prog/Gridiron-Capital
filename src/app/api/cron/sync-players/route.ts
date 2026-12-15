@@ -1,7 +1,7 @@
 import { syncSleeperPlayers } from "@/lib/sleeper/players-cache";
 
 /**
- * Daily Sleeper /players/nba refresh. Vercel Cron calls this with
+ * Daily Sleeper /players/nfl refresh. Vercel Cron calls this with
  * `Authorization: Bearer $CRON_SECRET`. Add ?force=1 to bypass the 24h guard.
  */
 export async function GET(request: Request) {

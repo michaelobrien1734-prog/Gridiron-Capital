@@ -5,8 +5,8 @@ import { detectScoringType } from "@/lib/league/scoring";
 import { rosterPlayerSlots } from "@/lib/league/import";
 import { toPlayerRow } from "@/lib/sleeper/players-cache";
 
-// Shapes taken from the verified test league (1411091312823795712).
-const rosterPositions = ["PG", "SG", "G", "SF", "PF", "F", "C", "UTIL", "UTIL", ...Array(10).fill("BN")];
+// Sleeper's NFL roster_positions shape (a superflex dynasty league).
+const rosterPositions = ["QB", "RB", "RB", "WR", "WR", "TE", "FLEX", "SUPER_FLEX", ...Array(10).fill("BN")];
 
 describe("roster slots", () => {
   const counts = parseSlotCounts({
@@ -15,24 +15,25 @@ describe("roster slots", () => {
   });
 
   it("counts starters, bench, IR and taxi", () => {
-    expect(counts).toEqual({ PG: 1, SG: 1, G: 1, SF: 1, PF: 1, F: 1, C: 1, UTIL: 2, BN: 10, IR: 4, TAXI: 3 });
+    expect(counts).toEqual({ QB: 1, RB: 2, WR: 2, TE: 1, FLEX: 1, SUPER_FLEX: 1, BN: 10, IR: 4, TAXI: 3 });
   });
 
   it("expands starter slots in lineup order", () => {
-    expect(starterSlots(counts)).toEqual(["PG", "SG", "G", "SF", "PF", "F", "C", "UTIL", "UTIL"]);
+    expect(starterSlots(counts)).toEqual(["QB", "RB", "RB", "WR", "WR", "TE", "FLEX", "SUPER_FLEX"]);
   });
 
   it("checks flex eligibility", () => {
-    expect(canFillSlot("G", ["SG"])).toBe(true);
-    expect(canFillSlot("F", ["C"])).toBe(false);
-    expect(canFillSlot("UTIL", ["C"])).toBe(true);
-    expect(canFillSlot("BN", ["PG"])).toBe(false);
+    expect(canFillSlot("FLEX", ["TE"])).toBe(true);
+    expect(canFillSlot("FLEX", ["QB"])).toBe(false);
+    expect(canFillSlot("SUPER_FLEX", ["QB"])).toBe(true);
+    expect(canFillSlot("REC_FLEX", ["RB"])).toBe(false);
+    expect(canFillSlot("BN", ["WR"])).toBe(false);
   });
 });
 
 describe("scoring detection", () => {
   it("detects the verified points league", () => {
-    const scoring = { ast: 1, blk: 1, bonus_pt_50p: 5, dd: 0, fga: -1, fgm: 1, pts: 1, reb: 1, stl: 1, to: -1 };
+    const scoring = { pass_yd: 0.04, pass_td: 4, pass_int: -1, rush_yd: 0.1, rush_td: 6, rec: 1, rec_yd: 0.1, rec_td: 6, fum_lost: -2 };
     expect(detectScoringType({ scoring_settings: scoring, settings: { type: 2 } })).toBe("POINTS");
   });
   it("detects categories from an explicit flag or pct keys", () => {

@@ -1,13 +1,13 @@
 import { sleeper, SleeperError } from "@/lib/sleeper/client";
 
-/** Look up a Sleeper username and list their NBA leagues for the current season. */
+/** Look up a Sleeper username and list their NFL leagues for the current season. */
 export async function GET(request: Request) {
   const username = new URL(request.url).searchParams.get("username")?.trim();
   if (!username || !/^[A-Za-z0-9_.-]{2,40}$/.test(username)) {
     return Response.json({ error: "Enter a valid Sleeper username." }, { status: 400 });
   }
   try {
-    const [user, state] = await Promise.all([sleeper.user(username), sleeper.nbaState()]);
+    const [user, state] = await Promise.all([sleeper.user(username), sleeper.nflState()]);
     const leagues = await sleeper.userLeagues(user.user_id, state.season);
     return Response.json({
       user: { userId: user.user_id, displayName: user.display_name },

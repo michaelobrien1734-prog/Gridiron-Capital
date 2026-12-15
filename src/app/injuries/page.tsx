@@ -20,7 +20,7 @@ const STATUS_STYLE: Record<string, string> = {
   Out: "bg-red-600 text-red-50",
   IR: "bg-red-800 text-red-50",
   Sus: "bg-zinc-600 text-zinc-50",
-  Doubtful: "bg-orange-600 text-orange-50",
+  Doubtful: "bg-brand-600 text-brand-50",
   Questionable: "bg-amber-400 text-zinc-950",
   DTD: "bg-amber-400 text-zinc-950",
 };
@@ -42,7 +42,7 @@ export default async function InjuriesPage({ searchParams }: PageProps<"/injurie
   const leagueId = leagueParam === "none" ? null : leagueParam && isLeagueId(leagueParam) ? leagueParam : leagues[0]?.id ?? null;
   const showAll = one(sp.all) === "1";
   const report = await injuryReport(leagueId);
-  const significant = report.rows.filter((r) => r.mpg >= 15 || r.redraftValue >= 800 || r.dynastyValue >= 1500);
+  const significant = report.rows.filter((r) => r.mpg >= 30 || r.redraftValue >= 800 || r.dynastyValue >= 1500);
   const minor = report.rows.filter((r) => !significant.includes(r));
   const href = (patch: Record<string, string>) => {
     const p = new URLSearchParams({ league: leagueId ?? "none", ...(showAll ? { all: "1" } : {}), ...patch });
@@ -54,7 +54,7 @@ export default async function InjuriesPage({ searchParams }: PageProps<"/injurie
       <PageHero eyebrow="Injury Impact" title="Next man" accent="up." glyph={GLYPHS.injuries}>
         
         <p className="text-base text-zinc-300">
-          Who&apos;s hurt, and who picks up the minutes. Injury status comes from Sleeper (updated {when(report.lastSync)}).
+          Who&apos;s hurt, and who picks up the snaps. Injury status comes from Sleeper (updated {when(report.lastSync)}).
           &quot;Who steps up&quot; is our estimate, based on this season&apos;s games without the player.
         </p>
       </PageHero>
@@ -75,9 +75,9 @@ export default async function InjuriesPage({ searchParams }: PageProps<"/injurie
             <li key={r.sleeperId} className="fcf-card p-5 sm:p-6">
               {/* Player + status */}
               <div className="flex flex-wrap items-center gap-4">
-                <PlayerAvatar sleeperId={r.sleeperId} nbaId={r.nbaId} name={r.name} team={r.team} size={72} />
+                <PlayerAvatar sleeperId={r.sleeperId} gsisId={r.gsisId} name={r.name} team={r.team} size={72} />
                 <div className="min-w-0 flex-1">
-                  <Link href={`/player/${r.sleeperId}${leagueId ? `?league=${leagueId}` : ""}`} className="text-2xl font-bold leading-tight hover:text-orange-400">
+                  <Link href={`/player/${r.sleeperId}${leagueId ? `?league=${leagueId}` : ""}`} className="text-2xl font-bold leading-tight hover:text-brand-400">
                     {r.name}
                   </Link>
                   <div className="mt-1 flex flex-wrap items-center gap-3 text-base text-zinc-300">
@@ -95,7 +95,7 @@ export default async function InjuriesPage({ searchParams }: PageProps<"/injurie
               {/* Quick stats */}
               <div className="mt-5 grid grid-cols-3 gap-3">
                 {[
-                  ["Minutes", String(r.mpg)],
+                  ["Snap %", `${Math.round(r.mpg)}%`],
                   ["Fantasy pts / game", String(r.fpg)],
                   ["Games missed", String(r.gamesWithout)],
                 ].map(([label, value]) => (
@@ -116,11 +116,11 @@ export default async function InjuriesPage({ searchParams }: PageProps<"/injurie
                   <ul className="divide-y divide-white/5 overflow-hidden rounded-xl ring-1 ring-white/5">
                     {r.observed.map((o) => (
                       <li key={o.sleeperId} className="flex flex-wrap items-center gap-3 bg-white/[0.02] px-4 py-3">
-                        <PlayerAvatar sleeperId={o.sleeperId} nbaId={o.nbaId} name={o.name} team={r.team} size={36} />
+                        <PlayerAvatar sleeperId={o.sleeperId} gsisId={o.gsisId} name={o.name} team={r.team} size={36} />
                         <div className="min-w-0 flex-1">
-                          <Link href={`/player/${o.sleeperId}${leagueId ? `?league=${leagueId}` : ""}`} className="text-base font-semibold hover:text-orange-400">{o.name}</Link>
+                          <Link href={`/player/${o.sleeperId}${leagueId ? `?league=${leagueId}` : ""}`} className="text-base font-semibold hover:text-brand-400">{o.name}</Link>
                           <div className="text-sm text-zinc-400">
-                            {o.mpgWith.toFixed(0)} → {o.mpgWithout.toFixed(0)} minutes without him <Avail rosteredBy={o.rosteredBy} />
+                            {o.mpgWith.toFixed(0)}% → {o.mpgWithout.toFixed(0)}% of snaps without him <Avail rosteredBy={o.rosteredBy} />
                           </div>
                         </div>
                         <span className="rounded-lg bg-emerald-500/15 px-3 py-1 text-lg font-bold text-emerald-300">+{o.fpgDelta.toFixed(1)} FP/G</span>
@@ -128,15 +128,15 @@ export default async function InjuriesPage({ searchParams }: PageProps<"/injurie
                     ))}
                     {r.projected.map((o) => (
                       <li key={o.sleeperId} className="flex flex-wrap items-center gap-3 bg-white/[0.02] px-4 py-3">
-                        <PlayerAvatar sleeperId={o.sleeperId} nbaId={o.nbaId} name={o.name} team={r.team} size={36} />
+                        <PlayerAvatar sleeperId={o.sleeperId} gsisId={o.gsisId} name={o.name} team={r.team} size={36} />
                         <div className="min-w-0 flex-1">
-                          <Link href={`/player/${o.sleeperId}${leagueId ? `?league=${leagueId}` : ""}`} className="text-base font-semibold hover:text-orange-400">{o.name}</Link>
+                          <Link href={`/player/${o.sleeperId}${leagueId ? `?league=${leagueId}` : ""}`} className="text-base font-semibold hover:text-brand-400">{o.name}</Link>
                           <div className="text-sm text-zinc-400">
                             Next on the depth chart <Avail rosteredBy={o.rosteredBy} />
                             {o.injuryStatus && <span className="ml-1 font-semibold text-red-400">{o.injuryStatus}</span>}
                           </div>
                         </div>
-                        <span className="rounded-lg bg-sky-500/15 px-3 py-1 text-lg font-bold text-sky-300">+{o.projectedExtraMinutes} min</span>
+                        <span className="rounded-lg bg-sky-500/15 px-3 py-1 text-lg font-bold text-sky-300">+{Math.round(o.projectedExtraMinutes)}% snaps</span>
                       </li>
                     ))}
                   </ul>
@@ -154,7 +154,7 @@ export default async function InjuriesPage({ searchParams }: PageProps<"/injurie
       <section className="space-y-2" aria-labelledby="minor">
         <div className="flex items-center justify-between">
           <h2 id="minor" className="fcf-h2">Other reported injuries ({minor.length})</h2>
-          <Link href={href(showAll ? {} : { all: "1" })} className="text-sm text-orange-400 hover:underline">{showAll ? "Show fewer" : "Show all"}</Link>
+          <Link href={href(showAll ? {} : { all: "1" })} className="text-sm text-brand-400 hover:underline">{showAll ? "Show fewer" : "Show all"}</Link>
         </div>
         <div className="overflow-x-auto fcf-card">
           <table className="w-full text-sm">
@@ -166,7 +166,7 @@ export default async function InjuriesPage({ searchParams }: PageProps<"/injurie
                 <tr key={r.sleeperId} className="border-t border-zinc-800/70">
                   <td className="px-3 py-1.5">
                     <span className="flex items-center gap-2">
-                      <PlayerAvatar sleeperId={r.sleeperId} nbaId={r.nbaId} name={r.name} team={r.team} size={20} />
+                      <PlayerAvatar sleeperId={r.sleeperId} gsisId={r.gsisId} name={r.name} team={r.team} size={20} />
                       {r.name} <span className="text-xs text-zinc-500">{r.team}</span>
                     </span>
                   </td>

@@ -1,5 +1,20 @@
 @import "tailwindcss";
 
+/* Brand accent: Seahawks "action green" (#69BE28). Used as bg-brand-500, text-brand-400, etc. */
+@theme {
+  --color-brand-50: #f3fae9;
+  --color-brand-100: #e3f4cf;
+  --color-brand-200: #c8e9a3;
+  --color-brand-300: #a6da6d;
+  --color-brand-400: #86cc45;
+  --color-brand-500: #69be28;
+  --color-brand-600: #52991c;
+  --color-brand-700: #3f7518;
+  --color-brand-800: #345d18;
+  --color-brand-900: #2d4f18;
+  --color-brand-950: #152b08;
+}
+
 @theme inline {
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
@@ -19,7 +34,7 @@ body {
 
 /* ---------- Home page flair ---------- */
 
-/* Slowly drifting orange glow */
+/* Slowly drifting green glow */
 @keyframes fcf-drift {
   0%, 100% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.85; }
   50% { transform: translate3d(-4%, 3%, 0) scale(1.08); opacity: 1; }
@@ -32,7 +47,7 @@ body {
   100% { background-position: -200% 50%; }
 }
 .fcf-sheen {
-  background-image: linear-gradient(100deg, #f97316 0%, #fb923c 35%, #fff7ed 50%, #fb923c 65%, #f97316 100%);
+  background-image: linear-gradient(100deg, #69be28 0%, #86cc45 35%, #f3fae9 50%, #86cc45 65%, #69be28 100%);
   background-size: 250% 100%;
   -webkit-background-clip: text;
   background-clip: text;
@@ -43,7 +58,7 @@ body {
 /* Outlined display text */
 .fcf-outline {
   color: transparent;
-  -webkit-text-stroke: 2px #f97316;
+  -webkit-text-stroke: 2px #69be28;
 }
 
 /* Fine grid texture that fades out toward the bottom */
@@ -74,7 +89,7 @@ body {
 body {
   background-color: #09090b;
   background-image:
-    radial-gradient(60rem 30rem at 0% -5%, rgba(249, 115, 22, 0.13), transparent 60%),
+    radial-gradient(60rem 30rem at 0% -5%, rgba(105, 190, 40, 0.13), transparent 60%),
     radial-gradient(50rem 30rem at 100% 105%, rgba(56, 189, 248, 0.07), transparent 60%),
     radial-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px);
   background-size: auto, auto, 22px 22px;
@@ -87,7 +102,7 @@ main > [class*="space-y-"] > :not(:last-child) {
 }
 
 @layer components {
-  /* Glassy card with a soft top highlight and an orange edge on hover. */
+  /* Glassy card with a soft top highlight and a green edge on hover. */
   .fcf-card {
     border-radius: 1rem;
     border: 1px solid rgba(255, 255, 255, 0.08);
@@ -96,11 +111,11 @@ main > [class*="space-y-"] > :not(:last-child) {
     transition: border-color 0.2s, box-shadow 0.2s;
   }
   .fcf-card:hover {
-    border-color: rgba(249, 115, 22, 0.28);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 18px 44px -22px rgba(249, 115, 22, 0.25);
+    border-color: rgba(105, 190, 40, 0.28);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 18px 44px -22px rgba(105, 190, 40, 0.25);
   }
 
-  /* Section heading: display face, orange bar. */
+  /* Section heading: display face, green bar. */
   .fcf-h2 {
     display: flex;
     align-items: center;
@@ -118,42 +133,42 @@ main > [class*="space-y-"] > :not(:last-child) {
     width: 0.35rem;
     height: 1.4rem;
     border-radius: 9999px;
-    background: linear-gradient(180deg, #fdba74, #ea580c);
-    box-shadow: 0 0 14px rgba(249, 115, 22, 0.7);
+    background: linear-gradient(180deg, #a6da6d, #52991c);
+    box-shadow: 0 0 14px rgba(105, 190, 40, 0.7);
   }
   .fcf-h2.fcf-h2-sm { font-size: 1.2rem; }
   .fcf-h2.fcf-h2-sm::before { height: 1rem; }
 
-  /* Tables: orange-tinted header, roomier rows, warm hover. */
+  /* Tables: green-tinted header, roomier rows, warm hover. */
   main table thead tr {
-    background: linear-gradient(90deg, rgba(249, 115, 22, 0.16), rgba(24, 24, 27, 0.92) 45%);
+    background: linear-gradient(90deg, rgba(105, 190, 40, 0.16), rgba(24, 24, 27, 0.92) 45%);
   }
   main table thead th {
-    color: #fdba74;
+    color: #a6da6d;
     font-size: 13px;
     letter-spacing: 0.08em;
     padding-top: 0.7rem;
     padding-bottom: 0.7rem;
   }
   main table tbody tr { transition: background-color 0.15s; }
-  main table tbody tr:hover { background-color: rgba(249, 115, 22, 0.06); }
+  main table tbody tr:hover { background-color: rgba(105, 190, 40, 0.06); }
   main table tbody td { padding-top: 0.55rem; padding-bottom: 0.55rem; }
 }
 
 /* Primary buttons and active pills glow. */
-main a.bg-orange-500,
-main button.bg-orange-500 {
-  background-image: linear-gradient(135deg, #fb923c, #ea580c);
-  box-shadow: 0 6px 20px -6px rgba(249, 115, 22, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+main a.bg-brand-500,
+main button.bg-brand-500 {
+  background-image: linear-gradient(135deg, #86cc45, #52991c);
+  box-shadow: 0 6px 20px -6px rgba(105, 190, 40, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.3);
 }
 
 /* Position chips (rankings, rosters). */
 .fcf-pos { display: inline-block; min-width: 2.1rem; border-radius: 0.375rem; padding: 0.1rem 0.4rem; text-align: center; font-size: 13px; font-weight: 700; letter-spacing: 0.04em; }
-.fcf-pos-PG { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.35); }
-.fcf-pos-SG { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; box-shadow: inset 0 0 0 1px rgba(16, 185, 129, 0.35); }
-.fcf-pos-SF { background: rgba(167, 139, 250, 0.16); color: #c4b5fd; box-shadow: inset 0 0 0 1px rgba(167, 139, 250, 0.35); }
-.fcf-pos-PF { background: rgba(236, 72, 153, 0.16); color: #f9a8d4; box-shadow: inset 0 0 0 1px rgba(236, 72, 153, 0.35); }
-.fcf-pos-C { background: rgba(251, 191, 36, 0.16); color: #fcd34d; box-shadow: inset 0 0 0 1px rgba(251, 191, 36, 0.35); }
+.fcf-pos-QB { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.35); }
+.fcf-pos-RB { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; box-shadow: inset 0 0 0 1px rgba(16, 185, 129, 0.35); }
+.fcf-pos-WR { background: rgba(167, 139, 250, 0.16); color: #c4b5fd; box-shadow: inset 0 0 0 1px rgba(167, 139, 250, 0.35); }
+.fcf-pos-TE { background: rgba(236, 72, 153, 0.16); color: #f9a8d4; box-shadow: inset 0 0 0 1px rgba(236, 72, 153, 0.35); }
+.fcf-pos-K { background: rgba(251, 191, 36, 0.16); color: #fcd34d; box-shadow: inset 0 0 0 1px rgba(251, 191, 36, 0.35); }
 
 /* Rank medals for the top 3. */
 .fcf-medal { display: inline-flex; height: 1.75rem; width: 1.75rem; align-items: center; justify-content: center; border-radius: 9999px; font-weight: 800; font-size: 14px; color: #18181b; }
@@ -173,3 +188,62 @@ main > * { animation: fcf-rise 0.45s ease-out both; }
 @layer components {
   .grid > * { min-width: 0; }
 }
+
+/* ---------- Form controls (shared by every page) ---------- */
+/* Dropdowns and text boxes: roomy, rounded, glassy, with a custom chevron and a green focus ring. */
+.fcf-select,
+.fcf-input {
+  appearance: none;
+  min-height: 2.75rem;
+  border-radius: 0.875rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background-color: rgba(24, 24, 27, 0.85);
+  padding: 0.55rem 0.95rem;
+  color: #f4f4f5;
+  font-size: 1rem;
+  line-height: 1.4;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 1px 2px rgba(0, 0, 0, 0.35);
+  transition: border-color 150ms, box-shadow 150ms, background-color 150ms;
+}
+.fcf-select {
+  cursor: pointer;
+  padding-right: 2.6rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%2386cc45' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 8l4 4 4-4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.85rem center;
+  background-size: 1.1rem;
+}
+.fcf-select:hover,
+.fcf-input:hover { border-color: rgba(134, 204, 69, 0.45); background-color: rgba(39, 39, 42, 0.85); }
+.fcf-select:focus,
+.fcf-input:focus {
+  outline: none;
+  border-color: #69be28;
+  box-shadow: 0 0 0 3px rgba(105, 190, 40, 0.25);
+}
+.fcf-input::placeholder { color: #71717a; }
+.fcf-select option { background: #18181b; color: #f4f4f5; }
+.fcf-select-sm { min-height: 2.1rem; padding: 0.3rem 2rem 0.3rem 0.7rem; font-size: 0.875rem; border-radius: 0.65rem; background-position: right 0.55rem center; background-size: 0.95rem; }
+
+/* A labeled control: small caps label stacked above the control. */
+.fcf-field { display: flex; flex-direction: column; gap: 0.4rem; min-width: 12rem; }
+.fcf-label { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.16em; color: #a1a1aa; }
+
+/* A toolbar of controls inside a card. */
+.fcf-toolbar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 1rem 1.25rem; padding: 1rem 1.25rem; }
+
+/* Primary action button to sit beside controls. */
+.fcf-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+  min-height: 2.75rem; padding: 0 1.25rem; border-radius: 0.875rem;
+  background-image: linear-gradient(135deg, #86cc45, #52991c);
+  color: #09090b; font-weight: 600; font-size: 1rem;
+  box-shadow: 0 6px 20px -8px rgba(105, 190, 40, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  transition: filter 150ms, transform 150ms;
+}
+.fcf-btn:hover { filter: brightness(1.08); }
+.fcf-btn:active { transform: translateY(1px); }
+.fcf-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+/* Checkboxes in the brand color. */
+.fcf-check { width: 1.1rem; height: 1.1rem; accent-color: #69be28; cursor: pointer; }

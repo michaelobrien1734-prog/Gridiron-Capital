@@ -10,7 +10,7 @@ export type Slot = "STARTER" | "BENCH" | "IR" | "TAXI";
 export interface ExternalLeague {
   id: string; // our prefixed id, e.g. "espn-123"
   name: string;
-  season: string; // NBA season start year, e.g. "2026" for 2026-27
+  season: string; // NFL season, e.g. "2026"
   status: "pre_draft" | "drafting" | "in_season" | "complete";
   scoringType: "POINTS" | "H2H_CATEGORIES" | "ROTO";
   scoringSettings: Record<string, number>;

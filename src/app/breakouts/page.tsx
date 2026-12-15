@@ -17,7 +17,7 @@ const signed = (x: number | null, d = 1) => (x == null ? "—" : `${x > 0 ? "+" 
 export default async function BreakoutsPage({ searchParams }: PageProps<"/breakouts">) {
   await connection(); // uses today's date: always render fresh
   const sp = await searchParams;
-  const window = ([7, 14, 30].includes(Number(one(sp.window))) ? Number(one(sp.window)) : 14) as Window;
+  const window = ([2, 4, 6].includes(Number(one(sp.window))) ? Number(one(sp.window)) : 4) as Window;
   const mode = one(sp.mode) === "redraft" ? "redraft" : "dynasty";
   const availableOnly = one(sp.available) === "1";
   const leagues = await prisma.league.findMany({ select: { id: true, name: true }, orderBy: { name: "asc" } });
@@ -31,23 +31,22 @@ export default async function BreakoutsPage({ searchParams }: PageProps<"/breako
     const p = new URLSearchParams({ window: String(window), mode, league: leagueId ?? "none", ...(availableOnly ? { available: "1" } : {}), ...patch });
     return `/breakouts?${p}`;
   };
-  const pill = (active: boolean) => `rounded-md px-3 py-1 text-sm ${active ? "bg-orange-500 font-medium text-zinc-950" : "text-zinc-300 hover:bg-zinc-800"}`;
-  const dateStr = (d: Date) => d.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+  const pill = (active: boolean) => `rounded-md px-3 py-1 text-sm ${active ? "bg-brand-500 font-medium text-zinc-950" : "text-zinc-300 hover:bg-zinc-800"}`;
 
   return (
     <div className="space-y-5">
       <PageHero eyebrow="Breakout Detector" title="Catch them" accent="early." glyph={GLYPHS.breakouts}>
         
         <p className="text-base text-zinc-300">
-          Players whose role is growing right now: more minutes, more shots, more fantasy points. Comparing the last {window} days
-          ({dateStr(data.windowStart)}–{dateStr(data.latestGame)}) with how they played before.
+          Players whose role is growing right now: more snaps, more touches and targets, more fantasy points. Comparing the last {window} weeks
+          (weeks {data.firstWeek}–{data.latestWeek}) with how they played before.
           {mode === "dynasty" ? " Dynasty mode favors young players, whose breakouts tend to stick." : ""}
         </p>
       </PageHero>
 
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2 fcf-card p-2">
         <div className="flex gap-1" role="group" aria-label="Window">
-          {[7, 14, 30].map((w) => <Link key={w} href={href({ window: String(w) })} className={pill(window === w)}>{w} days</Link>)}
+          {[2, 4, 6].map((w) => <Link key={w} href={href({ window: String(w) })} className={pill(window === w)}>{w} weeks</Link>)}
         </div>
         <div className="flex gap-1" role="group" aria-label="Mode">
           <Link href={href({ mode: "dynasty" })} className={pill(mode === "dynasty")}>Dynasty</Link>
@@ -66,16 +65,16 @@ export default async function BreakoutsPage({ searchParams }: PageProps<"/breako
 
       <ol className="grid gap-5 lg:grid-cols-2">
         {rows.map((r, i) => {
-          const minDelta = r.trend.find((t) => t.window === window)?.mpgDelta ?? null;
+          const snapDelta = r.trend.find((t) => t.window === window)?.snapDelta ?? null;
           const fpgDelta = r.recent.fpg - r.baseline.fpg;
           const scoreColor = r.score >= 60 ? "#22c55e" : r.score >= 35 ? "#f97316" : "#a1a1aa";
           return (
             <li key={r.sleeperId} className="fcf-card flex flex-col p-5">
               <div className="flex items-center gap-4">
                 <span className="w-6 text-center font-mono text-lg text-zinc-500">{i + 1}</span>
-                <PlayerAvatar sleeperId={r.sleeperId} nbaId={r.nbaId} name={r.name} team={r.team} size={64} />
+                <PlayerAvatar sleeperId={r.sleeperId} name={r.name} team={r.team} size={64} />
                 <div className="min-w-0 flex-1">
-                  <Link href={`/player/${r.sleeperId}${leagueId ? `?league=${leagueId}` : ""}`} className="block truncate text-xl font-bold hover:text-orange-400">{r.name}</Link>
+                  <Link href={`/player/${r.sleeperId}${leagueId ? `?league=${leagueId}` : ""}`} className="block truncate text-xl font-bold hover:text-brand-400">{r.name}</Link>
                   <div className="mt-1 flex flex-wrap items-center gap-2 text-base text-zinc-300">
                     <span>{r.position}</span>
                     <TeamLogo team={r.team} size={18} />
@@ -105,16 +104,20 @@ export default async function BreakoutsPage({ searchParams }: PageProps<"/breako
                   <div className={`text-sm font-semibold ${fpgDelta >= 0 ? "text-emerald-400" : "text-red-400"}`}>{signed(fpgDelta)} per game</div>
                 </div>
                 <div className="rounded-xl bg-black/30 p-3 ring-1 ring-white/5">
-                  <div className="text-sm text-zinc-400">Minutes per game</div>
-                  <div className={`mt-1 text-xl font-bold ${minDelta != null && minDelta > 0 ? "text-emerald-400" : "text-zinc-200"}`}>{signed(minDelta)}</div>
-                  <div className="text-sm text-zinc-400">vs. before</div>
+                  <div className="text-sm text-zinc-400">Snap share</div>
+                  <div className="mt-1 text-xl font-bold">
+                    <span className="text-zinc-400">{r.baseline.snap.toFixed(0)}%</span>
+                    <span className="mx-1.5 text-zinc-500">→</span>
+                    <span className="text-zinc-50">{r.recent.snap.toFixed(0)}%</span>
+                  </div>
+                  <div className={`text-sm font-semibold ${snapDelta != null && snapDelta > 0 ? "text-emerald-400" : "text-zinc-400"}`}>{signed(snapDelta, 0)} points</div>
                 </div>
               </div>
 
               {r.reasons.length > 0 && (
                 <ul className="mt-4 space-y-1.5 text-base text-zinc-200">
                   {r.reasons.slice(0, 3).map((x) => (
-                    <li key={x} className="flex gap-2"><span className="text-orange-400">▲</span><span>{x}</span></li>
+                    <li key={x} className="flex gap-2"><span className="text-brand-400">▲</span><span>{x}</span></li>
                   ))}
                 </ul>
               )}
@@ -128,8 +131,8 @@ export default async function BreakoutsPage({ searchParams }: PageProps<"/breako
       </ol>
       {!rows.length && <p className="fcf-card p-5 text-base text-zinc-400">No breakouts match these filters.</p>}
       <p className="text-sm text-zinc-500">
-        Score is 0–100 and blends minutes, fantasy production, shot volume, efficiency and opportunity ({Object.entries(BREAKOUT_WEIGHTS).map(([k, w]) => `${k} ${w}`).join(", ")}).
-        Fantasy points use {data.league?.scoringType === "POINTS" ? "your league's scoring" : "default scoring"}. Players under 10 minutes a game are left out.
+        Score is 0–100 and blends snap share, fantasy production, touch and target volume, efficiency and opportunity ({Object.entries(BREAKOUT_WEIGHTS).map(([k, w]) => `${k} ${w}`).join(", ")}).
+        Fantasy points use {data.league?.scoringType === "POINTS" ? "your league's scoring" : "default scoring"}. Players under 25% of snaps in the window are left out.
       </p>
     </div>
   );

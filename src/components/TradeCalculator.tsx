@@ -9,9 +9,9 @@ import { PlayerAvatar } from "./PlayerAvatar";
 
 /** Photo for a player asset; a small "pick" badge for draft picks. */
 function AssetIcon({ a, size = 22 }: { a: TradeAsset; size?: number }) {
-  if (a.kind === "player") return <PlayerAvatar sleeperId={a.id.slice(2)} nbaId={a.nbaId} name={a.name} team={a.team} size={size} />;
+  if (a.kind === "player") return <PlayerAvatar sleeperId={a.id.slice(2)} gsisId={a.gsisId} name={a.name} team={a.team} size={size} />;
   return (
-    <span style={{ width: size, height: size }} className="inline-flex shrink-0 items-center justify-center rounded-full bg-orange-500/20 text-xs font-bold text-orange-300">
+    <span style={{ width: size, height: size }} className="inline-flex shrink-0 items-center justify-center rounded-full bg-brand-500/20 text-xs font-bold text-brand-300">
       PK
     </span>
   );
@@ -29,8 +29,8 @@ const MODES: { key: TradeMode; label: string; hint: string }[] = [
   { key: "contender", label: "Contender", hint: "front-loads Years 1–2" },
   { key: "rebuilding", label: "Rebuilding", hint: "favors Years 3–5 and picks" },
 ];
-const RANK_COLS = ["overall", "current", "future", "PG", "SG", "SF", "PF", "C", "picks"] as const;
-const SIDE_COLORS = ["#f4f4f5", "#f97316", "#a1a1aa"]; // white, orange, gray (3rd team)
+const RANK_COLS = ["overall", "current", "future", "QB", "RB", "WR", "TE", "picks"] as const;
+const SIDE_COLORS = ["#f4f4f5", "#69be28", "#a1a1aa"]; // white, brand green, gray (3rd team)
 const WIN_COLOR = "#22c55e"; // the side that comes out ahead
 const LOSE_COLOR = "#ef4444"; // everyone else when the trade isn't fair
 const sideColor = (i: number, winner: number | null | undefined) =>
@@ -110,7 +110,7 @@ export function TradeCalculator({ cfg, leagues, leagueId }: { cfg: ModelConfig; 
         <div className="flex flex-wrap gap-1">
           {MODES.map((m) => (
             <button key={m.key} onClick={() => setMode(m.key)} title={m.hint}
-              className={`rounded-md px-3 py-1 text-sm ${mode === m.key ? "bg-orange-500 font-medium text-zinc-950" : "text-zinc-300 hover:bg-zinc-800"}`}>
+              className={`rounded-md px-3 py-1 text-sm ${mode === m.key ? "bg-brand-500 font-medium text-zinc-950" : "text-zinc-300 hover:bg-zinc-800"}`}>
               {m.label}
             </button>
           ))}
@@ -124,9 +124,9 @@ export function TradeCalculator({ cfg, leagues, leagueId }: { cfg: ModelConfig; 
           ))}
         </div>
         {n === 2 ? (
-          <button onClick={() => setSides((s) => [...s, { rosterId: teams[2]?.rosterId ?? null, gives: [] }])} className="ml-auto text-sm text-zinc-300 hover:text-orange-400">+ Third team</button>
+          <button onClick={() => setSides((s) => [...s, { rosterId: teams[2]?.rosterId ?? null, gives: [] }])} className="ml-auto text-sm text-zinc-300 hover:text-brand-400">+ Third team</button>
         ) : (
-          <button onClick={() => setSides((s) => s.slice(0, 2).map((x) => ({ ...x, gives: x.gives.filter((g) => g.to < 2) })))} className="ml-auto text-sm text-zinc-300 hover:text-orange-400">− Remove third team</button>
+          <button onClick={() => setSides((s) => s.slice(0, 2).map((x) => ({ ...x, gives: x.gives.filter((g) => g.to < 2) })))} className="ml-auto text-sm text-zinc-300 hover:text-brand-400">− Remove third team</button>
         )}
       </div>
       {error && <p className="text-red-400">{error}</p>}
@@ -177,7 +177,7 @@ export function TradeCalculator({ cfg, leagues, leagueId }: { cfg: ModelConfig; 
             <div className="flex flex-wrap gap-2">
               {suggestions.map(({ asset }) => (
                 <button key={asset.id} onClick={() => addGive(winner, asset)}
-                  className="inline-flex items-center gap-2 rounded-md border border-zinc-700 px-2 py-1 text-sm hover:border-orange-400">
+                  className="inline-flex items-center gap-2 rounded-md border border-zinc-700 px-2 py-1 text-sm hover:border-brand-400">
                   <AssetIcon a={asset} size={20} />
                   {asset.name} <span className="font-mono text-xs text-zinc-400">{modeValue(asset, mode, cfg).toLocaleString()}</span>
                 </button>
@@ -246,7 +246,7 @@ function SideBox(props: {
       <div className="flex items-center justify-between gap-2">
         {leagueMode ? (
           <select value={side.rosterId ?? ""} onChange={(e) => props.onTeam(Number(e.target.value))}
-            className="min-w-0 flex-1 rounded-md border border-zinc-700 bg-zinc-900 px-2 py-1 text-sm">
+            aria-label="Team" className="fcf-select min-w-0 flex-1">
             {teams.map((t) => <option key={t.rosterId} value={t.rosterId}>{t.name}</option>)}
           </select>
         ) : (
@@ -256,14 +256,14 @@ function SideBox(props: {
       </div>
       <ul className="space-y-1">
         {side.gives.map((g) => (
-          <li key={g.asset.id} className="flex items-center gap-2 rounded-md bg-zinc-900 px-2 py-1 text-sm">
+          <li key={g.asset.id} className="flex items-center gap-2 rounded-xl border border-white/5 bg-zinc-900/80 px-3 py-2 text-sm">
             <AssetIcon a={g.asset} />
             <span className="min-w-0 flex-1 truncate">
               {g.asset.name} <span className="text-xs text-zinc-500">{g.asset.sub}</span>
             </span>
             {n > 2 && (
               <select value={g.to} onChange={(e) => props.onTo(g.asset.id, Number(e.target.value))}
-                className="rounded border border-zinc-700 bg-zinc-950 px-1 text-xs">
+                aria-label="Send to" className="fcf-select fcf-select-sm">
                 {sideNames.map((sn, j) => (j === index ? null : <option key={j} value={j}>to {sn}</option>))}
               </select>
             )}
@@ -275,12 +275,12 @@ function SideBox(props: {
       </ul>
       <div className="relative">
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={leagueMode ? "Search this roster & picks…" : "Search players or picks…"}
-          className="w-full rounded-md border border-zinc-700 bg-zinc-900 px-3 py-1.5 text-sm outline-none focus:border-orange-400" />
+          className="fcf-input w-full" />
         {matches.length > 0 && (
-          <ul className="mt-1 max-h-64 overflow-auto rounded-md border border-zinc-800 bg-zinc-950">
+          <ul className="mt-2 max-h-64 overflow-auto rounded-2xl border border-white/10 bg-zinc-950/95 p-1 shadow-2xl shadow-black/50">
             {matches.map((a) => (
               <li key={a.id}>
-                <button onClick={() => { props.onAdd(a); setQ(""); }} className="flex w-full items-center justify-between gap-2 px-3 py-1.5 text-left text-sm hover:bg-zinc-800">
+                <button onClick={() => { props.onAdd(a); setQ(""); }} className="flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-sm hover:bg-brand-500/10">
                   <AssetIcon a={a} size={20} />
                   <span className="min-w-0 flex-1 truncate">{a.name} <span className="text-xs text-zinc-500">{a.sub}</span></span>
                   <span className="font-mono text-xs text-zinc-400">{modeValue(a, mode, cfg).toLocaleString()}</span>

@@ -3,7 +3,7 @@ import { MODEL_CONFIG } from "@/config/model";
 import { prisma } from "@/lib/db";
 import { ageFrom } from "@/lib/format";
 import type { PlayerDetails } from "@/lib/model/run";
-import { currentNbaSeason, seasonStartYear } from "@/lib/model/season";
+import { currentNflSeason, seasonStartYear } from "@/lib/model/season";
 
 export type Mode = "dynasty" | "redraft";
 
@@ -12,14 +12,14 @@ export interface ProjectionJson {
   low: number[];
   high: number[];
   yearValues: number[];
-  rate36: number[];
-  mpg: number[];
+  rate100: number[];
+  snap: number[];
   availability: number[];
 }
 
 export interface RankedPlayer {
   sleeperId: string;
-  nbaId: number | null;
+  gsisId: string | null;
   name: string;
   team: string | null;
   position: string; // primary
@@ -46,11 +46,17 @@ export async function latestSnapshotDate(profile: string): Promise<Date | null> 
   return row?.date ?? null;
 }
 
-/** Use the league's profile if it has snapshots, else default. */
-export async function resolveProfile(leagueId?: string | null): Promise<string> {
+/**
+ * Use the league's profile if it has snapshots, else a default: "default" (1QB) or "default-sf"
+ * (superflex) when `format` is "sf".
+ */
+export async function resolveProfile(leagueId?: string | null, format?: string | null): Promise<string> {
   if (leagueId && (await latestSnapshotDate(leagueId))) return leagueId;
-  return "default";
+  return format === "sf" ? "default-sf" : "default";
 }
+
+/** True for the two no-league profiles. */
+export const isDefaultProfile = (profile: string) => profile === "default" || profile === "default-sf";
 
 const daysBefore = (d: Date, days: number) => new Date(d.getTime() - days * 86_400_000);
 
@@ -83,7 +89,7 @@ export async function getRankings(profile: string, mode: Mode = "dynasty"): Prom
   ]);
   const players = await prisma.player.findMany({ where: { sleeperId: { in: rows.map((r) => r.sleeperId) } } });
   const byId = new Map(players.map((p) => [p.sleeperId, p]));
-  const rookieYear = seasonStartYear(currentNbaSeason());
+  const rookieYear = seasonStartYear(currentNflSeason());
 
   return {
     date,
@@ -96,7 +102,7 @@ export async function getRankings(profile: string, mode: Mode = "dynasty"): Prom
       };
       return {
         sleeperId: r.sleeperId,
-        nbaId: p.nbaId,
+        gsisId: p.gsisId,
         name: p.fullName,
         team: p.team,
         position: r.position,
@@ -133,8 +139,6 @@ export interface ValueRow {
   yearValues: number[];
   mid: number[];
   availability: number[];
-  /** Lock-In profiles only */
-  lockIn: { multiplier: number; curve: number[]; weeklyAvailability: number } | null;
 }
 
 /** sleeperId -> current values for a profile (league, team and trade pages). */
@@ -143,14 +147,12 @@ export async function valueMap(profile: string): Promise<Map<string, ValueRow>> 
   if (!date) return new Map();
   const rows = await prisma.valueSnapshot.findMany({
     where: { profile, date },
-    select: { sleeperId: true, position: true, dynastyValue: true, redraftValue: true, overallRank: true, redraftRank: true, posRank: true, tier: true, projection: true, details: true },
+    select: { sleeperId: true, position: true, dynastyValue: true, redraftValue: true, overallRank: true, redraftRank: true, posRank: true, tier: true, projection: true },
   });
   return new Map(
     rows.map((r) => {
       const proj = r.projection as unknown as ProjectionJson;
-      const { details, ...rest } = r;
-      const lockIn = (details as { lockIn?: ValueRow["lockIn"] } | null)?.lockIn ?? null;
-      return [r.sleeperId, { ...rest, yearValues: proj.yearValues, mid: proj.mid, availability: proj.availability, lockIn }];
+      return [r.sleeperId, { ...r, yearValues: proj.yearValues, mid: proj.mid, availability: proj.availability }];
     }),
   );
 }

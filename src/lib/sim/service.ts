@@ -26,8 +26,14 @@ export async function simulatorView(leagueId: string) {
   if (!league) return null;
   const sim = league.sim ?? (await simulateLeague(leagueId));
   if (!sim) return null;
-  const records = Object.fromEntries(league.teams.map((t) => [t.rosterId, t.record]));
-  const teams = summarize(sim, league.nameByRoster).map((t) => ({ ...t, record: records[t.rosterId] }));
+  const byRoster = new Map(league.teams.map((t) => [t.rosterId, t]));
+  const teams = summarize(sim, league.nameByRoster).map((t) => ({
+    ...t,
+    record: byRoster.get(t.rosterId)?.record,
+    avatar: byRoster.get(t.rosterId)?.avatar ?? null,
+    owner: byRoster.get(t.rosterId)?.ownerName ?? null,
+  }));
+  const avatarOf = (rid: number) => byRoster.get(rid)?.avatar ?? null;
 
   // This week's matchups with closed-form win probabilities (banked points + rest-of-week projection).
   const ms = await prisma.matchup.findMany({ where: { leagueId, week: sim.currentWeek } });
@@ -41,8 +47,8 @@ export async function simulatorView(leagueId: string) {
       const bankA = sim.banked?.[a] ?? 0;
       const bankB = sim.banked?.[b] ?? 0;
       return {
-        a: { rosterId: a, name: league.nameByRoster[a], banked: bankA, projectedFinal: bankA + muA },
-        b: { rosterId: b, name: league.nameByRoster[b], banked: bankB, projectedFinal: bankB + muB },
+        a: { rosterId: a, name: league.nameByRoster[a], avatar: avatarOf(a), record: byRoster.get(a)?.record, banked: bankA, projectedFinal: bankA + muA },
+        b: { rosterId: b, name: league.nameByRoster[b], avatar: avatarOf(b), record: byRoster.get(b)?.record, banked: bankB, projectedFinal: bankB + muB },
         pA: winProbability(muA, muB, sim.currentWeekCv, sim.currentWeekCv, bankA, bankB),
       };
     });
@@ -55,7 +61,8 @@ export async function simulatorView(leagueId: string) {
     rosters: league.teams.map((t) => ({
       rosterId: t.rosterId,
       name: t.teamName,
-      players: t.players.filter((p) => p.slot !== "TAXI").map((p) => ({ sleeperId: p.sleeperId, nbaId: p.nbaId, team: p.team, name: p.name, position: p.position, value: p.redraftValue ?? 0 })),
+      avatar: t.avatar,
+      players: t.players.filter((p) => p.slot !== "TAXI").map((p) => ({ sleeperId: p.sleeperId, gsisId: p.gsisId, team: p.team, name: p.name, position: p.position, value: p.redraftValue ?? 0 })),
     })),
   };
 }

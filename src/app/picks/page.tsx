@@ -36,7 +36,7 @@ export default async function PicksPage({ searchParams }: PageProps<"/picks">) {
         {leagues.length > 1 && (
           <div className="flex flex-wrap gap-2">
             {leagues.filter((l) => l.id !== leagueId).map((l) => (
-              <Link key={l.id} href={`/picks?league=${l.id}`} className="rounded-full bg-white/5 px-4 py-1.5 text-sm ring-1 ring-white/10 hover:ring-orange-400/50">{l.name}</Link>
+              <Link key={l.id} href={`/picks?league=${l.id}`} className="rounded-full bg-white/5 px-4 py-1.5 text-sm ring-1 ring-white/10 hover:ring-brand-400/50">{l.name}</Link>
             ))}
           </div>
         )}
@@ -98,14 +98,16 @@ export default async function PicksPage({ searchParams }: PageProps<"/picks">) {
       <section className="space-y-2" aria-labelledby="values">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 id="values" className="fcf-h2">Pick values</h2>
-          <form action="/picks" className="flex items-center gap-2 text-sm">
+          <form action="/picks" className="flex flex-wrap items-end gap-3">
             <input type="hidden" name="league" value={leagueId} />
-            <label htmlFor="team" className="text-zinc-400">Owner</label>
-            <select id="team" name="team" defaultValue={teamFilter ?? ""} className="rounded-md border border-zinc-700 bg-zinc-900 px-2 py-1">
-              <option value="">All teams</option>
-              {data.portfolio.map((t) => <option key={t.rosterId} value={t.rosterId}>{t.name}</option>)}
-            </select>
-            <button className="rounded-md bg-orange-500 px-3 py-1 font-medium text-zinc-950">Show</button>
+            <label htmlFor="team" className="fcf-field">
+              <span className="fcf-label">Owner</span>
+              <select id="team" name="team" defaultValue={teamFilter ?? ""} className="fcf-select">
+                <option value="">All teams</option>
+                {data.portfolio.map((t) => <option key={t.rosterId} value={t.rosterId}>{t.name}</option>)}
+              </select>
+            </label>
+            <button className="fcf-btn">Show</button>
           </form>
         </div>
         <ul className="grid gap-5 md:grid-cols-2">
@@ -119,7 +121,7 @@ export default async function PicksPage({ searchParams }: PageProps<"/picks">) {
                     <div className={`font-[family-name:var(--font-display)] text-4xl uppercase leading-none tracking-tight ${p.round === 1 ? "fcf-sheen" : "text-zinc-100"}`}>{p.label}</div>
                     <div className="mt-2 text-sm text-zinc-400">Likely lands <span className="font-semibold text-zinc-200">{slots}</span></div>
                     {p.round === 1 && p.topThreeOdds >= 0.01 && (
-                      <span className="mt-2 inline-block rounded-md bg-orange-500/15 px-2 py-0.5 text-sm font-semibold text-orange-300 ring-1 ring-orange-500/30">
+                      <span className="mt-2 inline-block rounded-md bg-brand-500/15 px-2 py-0.5 text-sm font-semibold text-brand-300 ring-1 ring-brand-500/30">
                         {pct(p.topThreeOdds)} chance at a top-3 pick
                       </span>
                     )}
@@ -147,7 +149,7 @@ export default async function PicksPage({ searchParams }: PageProps<"/picks">) {
                     <span>Best case <span className="font-semibold text-zinc-200">{p.upside.toLocaleString()}</span></span>
                   </div>
                   <div className="relative h-3 rounded-full bg-zinc-800" role="img" aria-label={`Worst case ${p.downside}, expected ${p.expectedValue}, best case ${p.upside}`}>
-                    <div className="absolute h-full rounded-full bg-gradient-to-r from-orange-700/60 to-amber-400/60" style={{ left: `${(p.downside / max) * 100}%`, width: `${Math.max(1, ((p.upside - p.downside) / max) * 100)}%` }} />
+                    <div className="absolute h-full rounded-full bg-gradient-to-r from-brand-700/60 to-amber-400/60" style={{ left: `${(p.downside / max) * 100}%`, width: `${Math.max(1, ((p.upside - p.downside) / max) * 100)}%` }} />
                     <div className="absolute -top-1 h-5 w-1 rounded-full bg-white shadow-[0_0_8px_rgba(255,255,255,0.8)]" style={{ left: `${(p.expectedValue / max) * 100}%` }} />
                   </div>
                 </div>
@@ -158,8 +160,8 @@ export default async function PicksPage({ searchParams }: PageProps<"/picks">) {
                     <div className="flex flex-wrap gap-2">
                       {p.equivalents.map((e) => (
                         <Link key={e.sleeperId} href={`/player/${e.sleeperId}?league=${leagueId}`}
-                          className="flex items-center gap-2 rounded-full bg-white/5 py-1 pl-1 pr-3 text-sm ring-1 ring-white/10 hover:ring-orange-400/50">
-                          <PlayerAvatar sleeperId={e.sleeperId} nbaId={e.nbaId} name={e.name} team={e.team} size={26} />
+                          className="flex items-center gap-2 rounded-full bg-white/5 py-1 pl-1 pr-3 text-sm ring-1 ring-white/10 hover:ring-brand-400/50">
+                          <PlayerAvatar sleeperId={e.sleeperId} gsisId={e.gsisId} name={e.name} team={e.team} size={26} />
                           <span className="font-medium">{e.name}</span>
                           <span className="text-zinc-400">{e.value.toLocaleString()}</span>
                         </Link>
@@ -186,12 +188,12 @@ export default async function PicksPage({ searchParams }: PageProps<"/picks">) {
                   <span className="w-6 text-center font-mono text-lg text-zinc-500">{i + 1}</span>
                   <FantasyTeamLogo src={logos[t.rosterId]} name={t.name} size={52} />
                   <div className="min-w-0 flex-1">
-                    <Link href={`/picks?league=${leagueId}&team=${t.rosterId}`} className="text-xl font-bold hover:text-orange-400">{t.name}</Link>
+                    <Link href={`/picks?league=${leagueId}&team=${t.rosterId}`} className="text-xl font-bold hover:text-brand-400">{t.name}</Link>
                     <div className="mt-1"><OutlookBadge label={t.label} /></div>
                   </div>
                   <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                     {[
-                      ["Total value", t.expected.toLocaleString(), "text-orange-300"],
+                      ["Total value", t.expected.toLocaleString(), "text-brand-300"],
                       ["Picks", String(t.count), "text-zinc-50"],
                       ["1st-rounders", String(t.firsts), "text-zinc-50"],
                       ["Of team value", `${share}%`, "text-zinc-50"],
@@ -206,7 +208,7 @@ export default async function PicksPage({ searchParams }: PageProps<"/picks">) {
                 {own.length > 0 && (
                   <div className="mt-4 flex flex-wrap gap-2">
                     {own.map((p) => (
-                      <span key={p.key} className={`rounded-lg px-2.5 py-1 text-sm font-semibold ring-1 ${p.round === 1 ? "bg-orange-500/15 text-orange-200 ring-orange-500/40" : "bg-white/5 text-zinc-300 ring-white/10"}`}
+                      <span key={p.key} className={`rounded-lg px-2.5 py-1 text-sm font-semibold ring-1 ${p.round === 1 ? "bg-brand-500/15 text-brand-200 ring-brand-500/40" : "bg-white/5 text-zinc-300 ring-white/10"}`}
                         title={`Value ${p.expectedValue.toLocaleString()}`}>
                         {p.label}{p.originalRosterId !== p.ownerRosterId && <span className="font-normal text-zinc-400"> (via {p.original})</span>}
                       </span>

@@ -4,7 +4,7 @@ import { prisma } from "@/lib/db";
 import { ageFrom } from "@/lib/format";
 import { buildInsights, type InsightSeason } from "@/lib/model/insights";
 import { fantasyPoints } from "@/lib/model/scoring-sql";
-import { currentNbaSeason, previousSeasons, seasonStartYear } from "@/lib/model/season";
+import { currentNflSeason, previousSeasons, seasonGames, seasonStartYear } from "@/lib/model/season";
 import { getModelConfig } from "@/lib/model/config";
 import type { PlayerDetails } from "@/lib/model/run";
 import { latestSnapshotDate, playerHistory, type ProjectionJson } from "./queries";
@@ -13,11 +13,13 @@ export interface SeasonLine {
   season: string;
   team: string | null;
   gp: number;
-  min: number;
-  pts: number; reb: number; ast: number; stl: number; blk: number; tov: number;
-  fg3m: number; fgm: number; fga: number; ftm: number; fta: number;
-  tsPct: number | null;
-  usgPct: number | null;
+  /** Average share of offensive snaps per game (0..1), null without snap data. */
+  snapPct: number | null;
+  passCmp: number; passAtt: number; passYds: number; passTd: number; passInt: number;
+  rushAtt: number; rushYds: number; rushTd: number;
+  targets: number; rec: number; recYds: number; recTd: number;
+  fumLost: number;
+  targetShare: number | null;
   fpg: number | null;
 }
 
@@ -33,15 +35,15 @@ export async function getPlayerPage(sleeperId: string, profile: string) {
   if (!player) return null;
 
   const scoring = await scoringFor(profile);
-  const current = currentNbaSeason();
+  const current = currentNflSeason();
   const seasons = [current, ...previousSeasons(current, 3)];
 
-  const [statRows, logs, snapDate, history, rosterSpots] = await Promise.all([
-    player.nbaId
-      ? prisma.playerSeasonStats.findMany({ where: { nbaId: player.nbaId, season: { in: seasons } }, orderBy: { season: "desc" } })
+  const [statRows, logs, snapDate, history, rosterSpots, games] = await Promise.all([
+    player.gsisId
+      ? prisma.playerSeasonStats.findMany({ where: { gsisId: player.gsisId, season: { in: seasons } }, orderBy: { season: "desc" } })
       : Promise.resolve([]),
-    player.nbaId
-      ? prisma.playerGameLog.findMany({ where: { nbaId: player.nbaId, season: { in: seasons } }, orderBy: { gameDate: "desc" } })
+    player.gsisId
+      ? prisma.playerGameLog.findMany({ where: { gsisId: player.gsisId, season: { in: seasons } }, orderBy: { gameDate: "desc" } })
       : Promise.resolve([]),
     latestSnapshotDate(profile),
     playerHistory(profile, sleeperId),
@@ -49,12 +51,13 @@ export async function getPlayerPage(sleeperId: string, profile: string) {
       where: { playerId: sleeperId },
       include: { roster: { include: { league: { select: { id: true, name: true, users: true } } } } },
     }),
+    prisma.nflGame.findMany({ where: { season: current } }),
   ]);
+  const gameBy = new Map(games.map((g) => [g.gameId, g]));
 
   // Fantasy points per game per season under this scoring, from game logs.
   const fpBySeason = new Map<string, { fp: number; gp: number }>();
   for (const g of logs) {
-    if (g.min <= 0) continue;
     const e = fpBySeason.get(g.season) ?? { fp: 0, gp: 0 };
     e.fp += fantasyPoints(g, scoring);
     e.gp += 1;
@@ -64,17 +67,26 @@ export async function getPlayerPage(sleeperId: string, profile: string) {
   const seasonLines: SeasonLine[] = statRows.map((s) => {
     const fp = fpBySeason.get(s.season);
     return {
-      season: s.season, team: s.team, gp: s.gp, min: s.min,
-      pts: s.pts, reb: s.reb, ast: s.ast, stl: s.stl, blk: s.blk, tov: s.tov,
-      fg3m: s.fg3m, fgm: s.fgm, fga: s.fga, ftm: s.ftm, fta: s.fta,
-      tsPct: s.tsPct, usgPct: s.usgPct,
+      season: s.season, team: s.team, gp: s.gp,
+      snapPct: s.snapGp ? (s.snapGames ?? 0) / s.snapGp : null,
+      passCmp: s.passCmp, passAtt: s.passAtt, passYds: s.passYds, passTd: s.passTd, passInt: s.passInt,
+      rushAtt: s.rushAtt, rushYds: s.rushYds, rushTd: s.rushTd,
+      targets: s.targets, rec: s.rec, recYds: s.recYds, recTd: s.recTd, fumLost: s.fumLost,
+      targetShare: s.targetShare,
       fpg: fp && fp.gp ? fp.fp / fp.gp : null,
     };
   });
 
   const gameLog = logs
     .filter((g) => g.season === current)
-    .map((g) => ({ ...g, fp: fantasyPoints(g, scoring) }));
+    .map((g) => {
+      const game = gameBy.get(g.gameId);
+      const home = game ? game.home === g.team : null;
+      const us = game ? (home ? game.homeScore : game.awayScore) : null;
+      const them = game ? (home ? game.awayScore : game.homeScore) : null;
+      const result = us != null && them != null ? `${us > them ? "W" : us < them ? "L" : "T"} ${us}-${them}` : "";
+      return { ...g, matchup: `${home === false ? "@" : "vs"} ${g.opponent}`, result, fp: fantasyPoints(g, scoring) };
+    });
 
   const snapshot = snapDate
     ? await prisma.valueSnapshot.findUnique({ where: { date_profile_sleeperId: { date: snapDate, profile, sleeperId } } })
@@ -87,16 +99,16 @@ export async function getPlayerPage(sleeperId: string, profile: string) {
   if (snapshot && snapDate) {
     const all = await prisma.valueSnapshot.findMany({
       where: { profile, date: snapDate },
-      select: { sleeperId: true, baselineFpg: true, dynastyValue: true },
+      select: { sleeperId: true, baselineFpg: true, dynastyValue: true, position: true },
     });
-    baselineRank = all.filter((r) => r.baselineFpg > snapshot.baselineFpg).length + 1;
+    baselineRank = all.filter((r) => r.position === snapshot.position && r.baselineFpg > snapshot.baselineFpg).length + 1;
     const others = await prisma.player.findMany({
       where: { sleeperId: { in: all.map((a) => a.sleeperId).filter((id) => id !== sleeperId) } },
       select: { sleeperId: true, fullName: true, birthDate: true, team: true },
     });
     const info = new Map(others.map((o) => [o.sleeperId, o]));
     comps = all
-      .filter((r) => r.sleeperId !== sleeperId && info.has(r.sleeperId))
+      .filter((r) => r.sleeperId !== sleeperId && info.has(r.sleeperId) && r.position === snapshot.position)
       .map((r) => {
         const o = info.get(r.sleeperId)!;
         return { sleeperId: r.sleeperId, name: o.fullName, age: ageFrom(o.birthDate), team: o.team, value: r.dynastyValue, baselineFpg: r.baselineFpg };
@@ -107,24 +119,27 @@ export async function getPlayerPage(sleeperId: string, profile: string) {
   }
 
   const projection = snapshot?.projection as unknown as ProjectionJson | undefined;
+  const teamGamesNow = new Set(games.filter((g) => g.gameType === "REG" && g.homeScore != null && (g.home === player.team || g.away === player.team)).map((g) => g.gameId)).size;
   const insightSeasons: InsightSeason[] = seasonLines.map((s) => ({
     season: s.season,
     team: s.team,
     gp: s.gp,
-    teamGames: s.season === current ? Math.max(s.gp, 1) : 82,
-    mpg: s.gp ? s.min / s.gp : 0,
+    teamGames: s.season === current ? Math.max(s.gp, teamGamesNow, 1) : seasonGames(s.season),
+    snapPct: s.snapPct,
     fpg: s.fpg ?? 0,
-    usgPct: s.usgPct,
-    tsPct: s.tsPct,
+    targetShare: s.targetShare,
+    ypc: s.rushAtt >= 50 ? s.rushYds / s.rushAtt : null,
+    ypa: s.passAtt >= 100 ? s.passYds / s.passAtt : null,
   }));
   const isRookie = (player.draftYear ?? 0) >= seasonStartYear(current) || player.yearsExp === 0;
   const details = snapshot?.details as unknown as PlayerDetails | undefined;
   const insights = projection
     ? buildInsights({
+        position: snapshot?.position ?? player.position ?? "WR",
         role: details?.role ?? null,
         compNames: details?.comps.map((c) => c.name) ?? [],
         injuryNote: details?.injuryNote ?? null,
-        projectedMpg: projection.mpg,
+        projectedSnap: projection.snap,
         age,
         seasons: insightSeasons,
         projectionMid: projection.mid,
@@ -141,7 +156,7 @@ export async function getPlayerPage(sleeperId: string, profile: string) {
     ? await prisma.player.findMany({
         where: { team: player.team, depthChartPosition: player.depthChartPosition, active: true },
         orderBy: { depthChartOrder: "asc" },
-        select: { sleeperId: true, nbaId: true, fullName: true, depthChartOrder: true, injuryStatus: true },
+        select: { sleeperId: true, fullName: true, depthChartOrder: true, injuryStatus: true },
       })
     : [];
 

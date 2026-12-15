@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { NAV_ITEMS } from "@/lib/nav";
 
-const BASE = "https://www.fastbreakfantasy.com";
+import { SITE_URL as BASE } from "@/lib/site";
 
 /** Main pages for search engines. Rankings and the trade calculator rank highest: they're what people search for. */
 export default function sitemap(): MetadataRoute.Sitemap {

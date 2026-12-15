@@ -21,7 +21,7 @@ export function SiteNav() {
       key={href}
       href={href}
       aria-current={isActive(href) ? "page" : undefined}
-      className={`rounded-full px-3 py-1.5 text-sm font-medium transition ${isActive(href) ? "bg-orange-500/15 text-orange-300 shadow-[inset_0_0_0_1px_rgba(249,115,22,0.45),0_0_16px_-4px_rgba(249,115,22,0.6)]" : "text-zinc-300 hover:bg-white/5 hover:text-white"} ${extra}`}
+      className={`rounded-full px-3 py-1.5 text-sm font-medium transition ${isActive(href) ? "bg-brand-500/15 text-brand-300 shadow-[inset_0_0_0_1px_rgba(105,190,40,0.45),0_0_16px_-4px_rgba(105,190,40,0.6)]" : "text-zinc-300 hover:bg-white/5 hover:text-white"} ${extra}`}
     >
       {label}
     </Link>

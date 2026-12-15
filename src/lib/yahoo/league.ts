@@ -1,5 +1,5 @@
 /**
- * Yahoo fantasy basketball import. Yahoo's JSON wraps everything in arrays of one-key objects and
+ * Yahoo fantasy football import. Yahoo's JSON wraps everything in arrays of one-key objects and
  * numbered "collections"; ymerge/ycoll flatten that, then we translate to our league shape.
  * Imported as redraft (Yahoo doesn't trade future rookie picks).
  */
@@ -27,17 +27,22 @@ export function ycoll(v: unknown, key: string): unknown[] {
 const str = (v: unknown) => (v == null ? null : String(v).trim() || null);
 const num = (v: unknown) => (v == null || v === "" || isNaN(Number(v)) ? null : Number(v));
 
-/** Yahoo NBA stat ids → our scoring keys. */
-export const YAHOO_STAT_KEY: Record<number, string> = {
-  3: "fga", 4: "fgm", 6: "fta", 7: "ftm", 9: "tpa", 10: "tpm", 12: "pts", 13: "oreb", 14: "dreb",
-  15: "reb", 16: "ast", 17: "stl", 18: "blk", 19: "to", 21: "pf", 27: "dd", 28: "td",
+/** Yahoo NFL stat ids → our (Sleeper-style) scoring keys. Yahoo's 2-point stat (16) covers passing, rushing and receiving. */
+export const YAHOO_STAT_KEY: Record<number, string | string[]> = {
+  1: "pass_att", 2: "pass_cmp", 3: "pass_inc", 4: "pass_yd", 5: "pass_td", 6: "pass_int", 7: "pass_sack",
+  8: "rush_att", 9: "rush_yd", 10: "rush_td", 11: "rec", 12: "rec_yd", 13: "rec_td",
+  16: ["pass_2pt", "rush_2pt", "rec_2pt"], 17: "fum", 18: "fum_lost",
 };
 
-const SLOT_NAME: Record<string, string> = { UTIL: "UTIL", BN: "BN", IL: "IR", "IL+": "IR", NA: "BN" };
+/** Yahoo roster positions → our (Sleeper) slot names. */
+const SLOT_NAME: Record<string, string> = {
+  "W/R/T": "FLEX", "W/R": "WRRB_FLEX", "W/T": "REC_FLEX", "Q/W/R/T": "SUPER_FLEX",
+  BN: "BN", IR: "IR", IL: "IR", NA: "BN", D: "IDP_FLEX", DB: "DB", DL: "DL", LB: "LB",
+};
 
 export function yahooSlot(position: string | null): Slot {
   const p = (position ?? "BN").toUpperCase();
-  if (p === "IL" || p === "IL+") return "IR";
+  if (p === "IR" || p === "IL" || p === "IL+") return "IR";
   if (p === "BN" || p === "NA") return "BENCH";
   return "STARTER";
 }
@@ -71,7 +76,7 @@ export function parseYahooLeague(leagueId: string, raw: YahooRaw): ExternalLeagu
       const value = num(stat.value) ?? 0;
       if (id == null) continue;
       const key = YAHOO_STAT_KEY[id];
-      if (key) scoringSettings[key] = value;
+      if (key) for (const k of [key].flat()) scoringSettings[k] = value;
       else if (value !== 0) ignoredStats.push(id);
     }
   }
@@ -136,7 +141,7 @@ export function parseYahooLeague(leagueId: string, raw: YahooRaw): ExternalLeagu
     });
   }).filter((m) => m.week > 0 && m.rosterId > 0);
 
-  const playoffStart = num(settings.playoff_start_week) ?? (num(meta.end_week) ?? 20) + 1;
+  const playoffStart = num(settings.playoff_start_week) ?? (num(meta.end_week) ?? 14) + 1;
   const draftStatus = String(meta.draft_status ?? "postdraft");
   return {
     id: leagueId,
@@ -165,16 +170,16 @@ export function parseYahooLeague(leagueId: string, raw: YahooRaw): ExternalLeagu
   };
 }
 
-/** Current NBA game key (e.g. "466") for building league keys. */
-async function nbaGameKey(): Promise<string> {
-  const j = (await yahooGet("game/nba")) as { fantasy_content?: { game?: unknown } };
+/** Current NFL game key (e.g. "461") for building league keys. */
+async function nflGameKey(): Promise<string> {
+  const j = (await yahooGet("game/nfl")) as { fantasy_content?: { game?: unknown } };
   const key = str(ymerge(j.fantasy_content?.game).game_key);
-  if (!key) throw new Error("Couldn't find Yahoo's current NBA season.");
+  if (!key) throw new Error("Couldn't find Yahoo's current NFL season.");
   return key;
 }
 
 export async function fetchYahooLeague(leagueId: string): Promise<ExternalLeague> {
-  const key = `${await nbaGameKey()}.l.${leagueId.replace(/^yahoo-/, "")}`;
+  const key = `${await nflGameKey()}.l.${leagueId.replace(/^yahoo-/, "")}`;
   const [settings, standings, rosters] = await Promise.all([
     yahooGet(`league/${key}/settings`),
     yahooGet(`league/${key}/standings`),
@@ -189,9 +194,9 @@ export async function fetchYahooLeague(leagueId: string): Promise<ExternalLeague
   return parseYahooLeague(leagueId, { settings, standings, rosters, scoreboards: scoreboards.filter(Boolean) });
 }
 
-/** The signed-in user's NBA leagues this season, for a pick list. */
+/** The signed-in user's NFL leagues this season, for a pick list. */
 export async function yahooMyLeagues(): Promise<{ leagueId: string; name: string; teams: number }[]> {
-  const j = (await yahooGet("users;use_login=1/games;game_codes=nba/leagues")) as { fantasy_content?: { users?: unknown } };
+  const j = (await yahooGet("users;use_login=1/games;game_codes=nfl/leagues")) as { fantasy_content?: { users?: unknown } };
   const user = ymerge(ycoll(j.fantasy_content?.users, "user")[0]);
   const game = ymerge(ycoll(ymerge(user.games), "game").at(-1));
   return ycoll(ymerge(game.leagues), "league").map((l) => {

@@ -16,7 +16,7 @@ export interface TradeAsset {
   id: string; // "p:<sleeperId>" or "k:<season>:<round>:<originalRosterId>"
   kind: "player" | "pick";
   name: string;
-  nbaId?: number | null;
+  gsisId?: string | null;
   team?: string | null;
   sub: string;
   ownerRosterId: number | null;

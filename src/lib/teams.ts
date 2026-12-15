@@ -1,45 +1,48 @@
-/** NBA team reference data: official team IDs (for logo URLs), names and brand colors. */
+/** NFL team reference data: names and brand colors (logos come from Sleeper's CDN). */
 
 interface TeamInfo {
-  id: number;
-  name: string; // nickname, e.g. "Spurs"
+  name: string; // nickname, e.g. "Chiefs"
   /** Background color for the player header (team primary, darkened where the primary is too light for white text). */
   color: string;
 }
 
 const TEAMS: Record<string, TeamInfo> = {
-  ATL: { id: 1610612737, name: "Hawks", color: "#C8102E" },
-  BOS: { id: 1610612738, name: "Celtics", color: "#007A33" },
-  BKN: { id: 1610612751, name: "Nets", color: "#2B2B2B" },
-  CHA: { id: 1610612766, name: "Hornets", color: "#1D1160" },
-  CHI: { id: 1610612741, name: "Bulls", color: "#CE1141" },
-  CLE: { id: 1610612739, name: "Cavaliers", color: "#860038" },
-  DAL: { id: 1610612742, name: "Mavericks", color: "#00538C" },
-  DEN: { id: 1610612743, name: "Nuggets", color: "#0E2240" },
-  DET: { id: 1610612765, name: "Pistons", color: "#C8102E" },
-  GSW: { id: 1610612744, name: "Warriors", color: "#1D428A" },
-  HOU: { id: 1610612745, name: "Rockets", color: "#1F1F22" }, // team black: the red logo vanishes on red
-  IND: { id: 1610612754, name: "Pacers", color: "#002D62" },
-  LAC: { id: 1610612746, name: "Clippers", color: "#C8102E" },
-  LAL: { id: 1610612747, name: "Lakers", color: "#552583" },
-  MEM: { id: 1610612763, name: "Grizzlies", color: "#12173F" },
-  MIA: { id: 1610612748, name: "Heat", color: "#98002E" },
-  MIL: { id: 1610612749, name: "Bucks", color: "#00471B" },
-  MIN: { id: 1610612750, name: "Timberwolves", color: "#0C2340" },
-  NOP: { id: 1610612740, name: "Pelicans", color: "#0C2340" },
-  NYK: { id: 1610612752, name: "Knicks", color: "#006BB6" },
-  OKC: { id: 1610612760, name: "Thunder", color: "#007AC1" },
-  ORL: { id: 1610612753, name: "Magic", color: "#0077C0" },
-  PHI: { id: 1610612755, name: "76ers", color: "#006BB6" },
-  PHX: { id: 1610612756, name: "Suns", color: "#1D1160" },
-  POR: { id: 1610612757, name: "Trail Blazers", color: "#E03A3E" },
-  SAC: { id: 1610612758, name: "Kings", color: "#5A2D81" },
-  SAS: { id: 1610612759, name: "Spurs", color: "#3A4047" },
-  TOR: { id: 1610612761, name: "Raptors", color: "#231F20" }, // team black: the red logo vanishes on red
-  UTA: { id: 1610612762, name: "Jazz", color: "#16161A" }, // black: the dark purple logo is lost on navy
-  WAS: { id: 1610612764, name: "Wizards", color: "#002B5C" },
+  ARI: { name: "Cardinals", color: "#97233F" },
+  ATL: { name: "Falcons", color: "#A71930" },
+  BAL: { name: "Ravens", color: "#241773" },
+  BUF: { name: "Bills", color: "#00338D" },
+  CAR: { name: "Panthers", color: "#0B4F84" },
+  CHI: { name: "Bears", color: "#0B162A" },
+  CIN: { name: "Bengals", color: "#C94A0C" },
+  CLE: { name: "Browns", color: "#311D00" },
+  DAL: { name: "Cowboys", color: "#041E42" },
+  DEN: { name: "Broncos", color: "#C24A12" },
+  DET: { name: "Lions", color: "#0069A3" },
+  GB: { name: "Packers", color: "#203731" },
+  HOU: { name: "Texans", color: "#03202F" },
+  IND: { name: "Colts", color: "#002C5F" },
+  JAX: { name: "Jaguars", color: "#006778" },
+  KC: { name: "Chiefs", color: "#C8102E" },
+  LAC: { name: "Chargers", color: "#0072B8" },
+  LAR: { name: "Rams", color: "#003594" },
+  LV: { name: "Raiders", color: "#1F1F22" }, // silver/black: black keeps white text readable
+  MIA: { name: "Dolphins", color: "#00798A" },
+  MIN: { name: "Vikings", color: "#4F2683" },
+  NE: { name: "Patriots", color: "#002244" },
+  NO: { name: "Saints", color: "#1F1F22" }, // black: the gold logo stands out
+  NYG: { name: "Giants", color: "#0B2265" },
+  NYJ: { name: "Jets", color: "#125740" },
+  PHI: { name: "Eagles", color: "#004C54" },
+  PIT: { name: "Steelers", color: "#1F1F22" }, // black: the gold is too light for white text
+  SEA: { name: "Seahawks", color: "#002244" },
+  SF: { name: "49ers", color: "#AA0000" },
+  TB: { name: "Buccaneers", color: "#A71930" },
+  TEN: { name: "Titans", color: "#0C2340" },
+  WAS: { name: "Commanders", color: "#5A1414" },
 };
-const ALIASES: Record<string, string> = { GS: "GSW", NO: "NOP", NY: "NYK", SA: "SAS", PHO: "PHX", UTAH: "UTA", WSH: "WAS", BRK: "BKN", CHO: "CHA" };
+const ALIASES: Record<string, string> = { JAC: "JAX", LA: "LAR", OAK: "LV", SD: "LAC", STL: "LAR", WSH: "WAS" };
+
+export const NFL_TEAMS = Object.keys(TEAMS);
 
 export function teamInfo(team: string | null | undefined): (TeamInfo & { abbr: string }) | null {
   if (!team) return null;
@@ -48,10 +51,10 @@ export function teamInfo(team: string | null | undefined): (TeamInfo & { abbr: s
   return t ? { ...t, abbr } : null;
 }
 
-/** Official NBA logo (SVG) for a team abbreviation, or null. */
+/** Team logo (PNG, Sleeper's CDN) for a team abbreviation, or null. */
 export function teamLogoUrl(team: string | null | undefined): string | null {
   const t = teamInfo(team);
-  return t ? `https://cdn.nba.com/logos/nba/${t.id}/primary/L/logo.svg` : null;
+  return t ? `https://sleepercdn.com/images/team_logos/nfl/${t.abbr.toLowerCase()}.png` : null;
 }
 
 /**
@@ -59,12 +62,12 @@ export function teamLogoUrl(team: string | null | undefined): string | null {
  * #09090b chart surface). Free agents and unknown teams get neutral gray.
  */
 const CHART_COLORS: Record<string, string> = {
-  ATL: "#E8474C", BOS: "#2DB563", BKN: "#D4D4D8", CHA: "#1FB5C4", CHI: "#E8364F",
-  CLE: "#D0507A", DAL: "#3A8EE0", DEN: "#FEC524", DET: "#E8364F", GSW: "#FFC72C",
-  HOU: "#E8364F", IND: "#FDBB30", LAC: "#3A8EE0", LAL: "#9B6FD6", MEM: "#7D9BD1",
-  MIA: "#E0304F", MIL: "#2FA862", MIN: "#4A93DB", NOP: "#C9A86A", NYK: "#F58426",
-  OKC: "#2F9BE8", ORL: "#2F95E3", PHI: "#3A85E0", PHX: "#F06A2A", POR: "#E8474C",
-  SAC: "#9B6FD6", SAS: "#C4CED4", TOR: "#E8364F", UTA: "#9B6FD6", WAS: "#E8475C",
+  ARI: "#E0485F", ATL: "#E8474C", BAL: "#9B7FE0", BUF: "#3A7FE0", CAR: "#1FA9E1", CHI: "#F2783A",
+  CIN: "#FB6A22", CLE: "#FF7A33", DAL: "#9AA8C0", DEN: "#FB6A22", DET: "#2F9BE8", GB: "#FFC72C",
+  HOU: "#E8364F", IND: "#4A8EDB", JAX: "#2FB5C4", KC: "#E8364F", LAC: "#3AAEF0", LAR: "#FFD23F",
+  LV: "#C4CED4", MIA: "#2FC4C4", MIN: "#9B6FD6", NE: "#E8475C", NO: "#D3BC8D", NYG: "#4A6FE0",
+  NYJ: "#2FA862", PHI: "#2FA0A8", PIT: "#FFC72C", SEA: "#69BE28", SF: "#E8364F", TB: "#E8474C",
+  TEN: "#4B92DB", WAS: "#FFB612",
 };
 export const FREE_AGENT_CHART_COLOR = "#A1A1AA";
 

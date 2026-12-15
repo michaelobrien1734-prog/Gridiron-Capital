@@ -4,13 +4,13 @@
  *  Overall  = star-weighted dynasty value of all assets (players + picks)
  *  Current  = best Year-1 starting lineup (projected FP/G × availability) for the league's slots
  *  Future   = star-weighted value of Years 2-5 + picks
- *  PG..C    = dynasty value of the best players at each primary position
+ *  QB..TE   = dynasty value of the best players at each position
  *  Picks    = total value of owned picks
  */
 import type { ModelConfig } from "@/config/model";
 import { nextDraftSlotSd, pickLabel, pickValue, slotDistribution } from "@/lib/model/picks";
 import { POSITIONS } from "@/lib/model/rankings";
-import { canFillSlot, starterSlots, type SlotCounts } from "./roster-slots";
+import { canFillSlot, SLOT_ELIGIBILITY, starterSlots, type SlotCounts } from "./roster-slots";
 
 export interface OutlookPlayer {
   sleeperId: string;
@@ -109,11 +109,11 @@ export function starWeighted(values: number[], decay: number): number {
 
 /**
  * Best starting lineup for the league's starter slots. Greedy: best players first, each
- * into the most restrictive open slot he can fill (PG/SG/SF/PF/C, then G/F, then UTIL).
+ * into the most restrictive open slot he can fill (QB/RB/WR/TE, then W/R and W/T, then FLEX, then SUPER_FLEX).
  */
 export function bestLineup(players: OutlookPlayer[], counts: SlotCounts) {
   const slots = starterSlots(counts);
-  const restrictiveness = (s: string) => (["PG", "SG", "SF", "PF", "C"].includes(s) ? 0 : s === "UTIL" ? 2 : 1);
+  const restrictiveness = (s: string) => SLOT_ELIGIBILITY[s]?.length ?? 9;
   const open = slots.map((slot, i) => ({ slot, i, filled: null as OutlookPlayer | null }));
   const ordered = [...players].sort((a, b) => b.y1Fpg * b.y1Availability - a.y1Fpg * a.y1Availability);
   for (const p of ordered) {

@@ -3,7 +3,7 @@
  * Lightly documented, so the parser is defensive: anything missing falls back to a safe default.
  * Fantrax doesn't publish scoring settings in this feed, so values use default points scoring.
  */
-import { currentNbaSeason, seasonStartYear } from "@/lib/model/season";
+import { currentNflSeason, seasonStartYear } from "@/lib/model/season";
 import type { ExternalLeague, Slot } from "@/lib/league/save-external";
 import type { PickRow } from "@/lib/league/picks";
 
@@ -90,16 +90,17 @@ export function parseFantraxLeague(leagueId: string, raw: FantraxRaw): ExternalL
     }))
     .filter((p) => /^\d{4}$/.test(p.season) && p.round > 0 && p.originalRosterId && p.ownerRosterId);
 
-  // Roster slots, if Fantrax shares them; otherwise a common 10-starter layout.
+  // Roster slots, if Fantrax shares them; otherwise a common dynasty superflex layout.
   const constraints = obj(obj(info.rosterInfo).positionConstraints);
   const slotCounts: Record<string, number> = {};
   for (const [pos, c] of Object.entries(constraints)) {
     const n = num(obj(c).maxActive);
-    const key = pos.toUpperCase() === "UT" || pos.toUpperCase() === "UTIL" ? "UTIL" : pos.toUpperCase();
+    const up = pos.toUpperCase();
+    const key = up === "FLEX" || up === "RB/WR/TE" || up === "WR/RB/TE" ? "FLEX" : up === "SF" || up === "SUPERFLEX" || up === "QB/RB/WR/TE" ? "SUPER_FLEX" : up === "RB/WR" || up === "WR/RB" ? "WRRB_FLEX" : up === "WR/TE" ? "REC_FLEX" : up;
     if (n && n > 0) slotCounts[key] = n;
   }
   const hasSlots = Object.keys(slotCounts).length > 0;
-  if (!hasSlots) Object.assign(slotCounts, { PG: 1, SG: 1, SF: 1, PF: 1, C: 1, G: 1, F: 1, UTIL: 3 });
+  if (!hasSlots) Object.assign(slotCounts, { QB: 1, RB: 2, WR: 3, TE: 1, FLEX: 2, SUPER_FLEX: 1 });
   const bench = Math.max(0, Math.max(...teams.map((t) => t.players.length), 0) - Object.values(slotCounts).reduce((a, b) => a + b, 0));
   if (bench) slotCounts.BN = bench;
 
@@ -107,7 +108,7 @@ export function parseFantraxLeague(leagueId: string, raw: FantraxRaw): ExternalL
   return {
     id: leagueId,
     name: str(info.leagueName) ?? str(info.name) ?? `Fantrax league ${leagueId.replace("fantrax-", "")}`,
-    season: String(seasonStartYear(currentNbaSeason())),
+    season: String(seasonStartYear(currentNflSeason())),
     status: "in_season",
     scoringType: "POINTS",
     scoringSettings: {}, // not in Fantrax's public feed → model uses default points scoring
@@ -147,7 +148,7 @@ export async function fetchFantraxLeague(leagueId: string): Promise<ExternalLeag
     get("getTeamRosters", id),
     get("getStandings", id).catch(() => []),
     get("getDraftPicks", id).catch(() => ({})),
-    fetch(`${BASE}/getPlayerIds?sport=NBA`, { cache: "no-store" }).then((r) => (r.ok ? r.json() : {})).catch(() => ({})),
+    fetch(`${BASE}/getPlayerIds?sport=NFL`, { cache: "no-store" }).then((r) => (r.ok ? r.json() : {})).catch(() => ({})),
   ]);
   return parseFantraxLeague(leagueId, { info, rosters, standings, picks, players });
 }

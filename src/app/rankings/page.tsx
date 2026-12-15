@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { RankingsView } from "@/components/RankingsView";
 
 export const metadata: Metadata = {
-  title: "Dynasty Basketball Rankings (Updated Daily)",
+  title: "Dynasty Football Rankings (Updated Daily)",
   description:
-    "Dynasty fantasy basketball rankings for every NBA player, updated every morning. Five-year values from scoring rate, minutes, age and injury history, by position and tier, plus redraft rankings.",
+    "Dynasty fantasy football rankings for every NFL QB, RB, WR and TE, updated every morning. Five-year values from per-snap production, role, position age curves and injury history, in 1QB and superflex, by position and tier, plus redraft rankings.",
   alternates: { canonical: "/rankings" },
 };
 

@@ -3,25 +3,23 @@
 import { useState } from "react";
 
 /**
- * Small player headshot. Tries NBA.com's official headshot (uniform, handles many at once) when we
- * know the NBA ID, then Sleeper's photo, then falls back to initials. (`team` is accepted for
+ * Small player headshot: Sleeper's NFL photo, falling back to initials. (`team` is accepted for
  * convenience but not drawn; team branding lives in the player page header.)
  */
 export function PlayerAvatar({
   sleeperId,
-  nbaId,
+  gsisId,
   name,
   size = 28,
 }: {
   sleeperId?: string | null;
-  nbaId?: number | null;
+  gsisId?: string | null;
   name: string;
   team?: string | null;
   size?: number;
 }) {
   const sources = [
-    nbaId ? `https://cdn.nba.com/headshots/nba/latest/260x190/${nbaId}.png` : null,
-    sleeperId ? `https://sleepercdn.com/content/nba/players/thumb/${sleeperId}.jpg` : null,
+    sleeperId ? `https://sleepercdn.com/content/nfl/players/thumb/${sleeperId}.jpg` : null,
   ].filter((s): s is string => !!s);
   const [idx, setIdx] = useState(0);
   const initials = name

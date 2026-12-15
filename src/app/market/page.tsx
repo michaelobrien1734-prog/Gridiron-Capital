@@ -32,7 +32,7 @@ function StockLine({ s, q, window, tone }: { s: Stock; q: string; window: 7 | 30
   return (
     <li className="flex items-center gap-3 px-4 py-3.5">
       <WatchButton id={s.sleeperId} name={s.name} />
-      <PlayerAvatar sleeperId={s.sleeperId} nbaId={s.nbaId} name={s.name} team={s.team} size={48} />
+      <PlayerAvatar sleeperId={s.sleeperId} gsisId={s.gsisId} name={s.name} team={s.team} size={48} />
       <div className="min-w-0 flex-1">
         <Link href={`/player/${s.sleeperId}${q}`} className={`block truncate text-lg font-bold hover:underline ${toneText}`}>{s.name}</Link>
         <span className="mt-0.5 flex flex-wrap items-center gap-2 text-sm text-zinc-400">
@@ -67,10 +67,10 @@ export default async function MarketPage({ searchParams }: PageProps<"/market">)
     const p = new URLSearchParams({ tab, window: String(window), league: leagueId ?? "none", ...patch });
     return `/market?${p}`;
   };
-  const pill = (active: boolean) => `rounded-md px-3 py-1 text-sm ${active ? "bg-orange-500 font-medium text-zinc-950" : "text-zinc-300 hover:bg-zinc-800"}`;
+  const pill = (active: boolean) => `rounded-md px-3 py-1 text-sm ${active ? "bg-brand-500 font-medium text-zinc-950" : "text-zinc-300 hover:bg-zinc-800"}`;
 
   if (!board) return <p className="text-zinc-400">No values yet. Run <code>npm run daily</code>.</p>;
-  const ranked = board.stocks.filter((s) => s.rank <= 450);
+  const ranked = board.stocks.filter((s) => s.rank <= 400);
   const ch = (s: Stock) => (window === 7 ? s.change7?.abs : s.change30?.abs) ?? 0;
   const risers = [...ranked].sort((a, b) => ch(b) - ch(a)).filter((s) => ch(s) > 0).slice(0, 15);
   const fallers = [...ranked].sort((a, b) => ch(a) - ch(b)).filter((s) => ch(s) < 0).slice(0, 15);
@@ -82,7 +82,7 @@ export default async function MarketPage({ searchParams }: PageProps<"/market">)
         <p className="text-sm text-zinc-400">
           Every player&apos;s dynasty value as a 0–100 &quot;stock price&quot; (the best player = 100), tracked daily.{" "}
           <span className="font-semibold text-zinc-200">All prices are our model&apos;s estimates</span>, not market data. Real trades from your league are on the
-          &quot;Observed trades&quot; tab. History since opening night
+          &quot;Observed trades&quot; tab. History since week 1
           {board.reconstructedThrough ? ` (through ${board.reconstructedThrough}) was reconstructed from box scores and doesn't know past injuries or depth charts` : ""}.
         </p>
       </PageHero>
@@ -129,8 +129,8 @@ export default async function MarketPage({ searchParams }: PageProps<"/market">)
                     <li key={s.sleeperId} className="px-4 py-3.5">
                       <div className="flex items-center gap-2">
                         <WatchButton id={s.sleeperId} name={s.name} />
-                        <PlayerAvatar sleeperId={s.sleeperId} nbaId={s.nbaId} name={s.name} team={s.team} size={44} />
-                        <Link href={`/player/${s.sleeperId}${q}`} className="min-w-0 flex-1 truncate font-medium hover:text-orange-400">{s.name}</Link>
+                        <PlayerAvatar sleeperId={s.sleeperId} gsisId={s.gsisId} name={s.name} team={s.team} size={44} />
+                        <Link href={`/player/${s.sleeperId}${q}`} className="min-w-0 flex-1 truncate font-medium hover:text-brand-400">{s.name}</Link>
                         <span className="font-mono font-semibold">{s.price.toFixed(1)}</span>
                         <span className="w-14 text-right font-mono text-xs"><ChangeText abs={s.change30?.abs} /></span>
                       </div>
@@ -147,13 +147,13 @@ export default async function MarketPage({ searchParams }: PageProps<"/market">)
 
       {tab === "all" && (
         <section className="space-y-2">
-          <form action="/market" className="flex gap-2">
+          <form action="/market" className="flex gap-3">
             <input type="hidden" name="tab" value="all" />
             <input type="hidden" name="league" value={leagueId ?? "none"} />
             <input type="hidden" name="window" value={window} />
             <label htmlFor="q" className="sr-only">Search players</label>
-            <input id="q" name="q" defaultValue={search} placeholder="Search players…" className="flex-1 rounded-md border border-zinc-700 bg-zinc-900 px-3 py-1.5 text-sm" />
-            <button className="rounded-md bg-orange-500 px-3 py-1.5 text-sm font-medium text-zinc-950">Search</button>
+            <input id="q" name="q" defaultValue={search} placeholder="Search players…" className="fcf-input flex-1" />
+            <button className="fcf-btn">Search</button>
           </form>
           <ul className="divide-y divide-zinc-800 fcf-card">
             {ranked.filter((s) => !search || s.name.toLowerCase().includes(search)).slice(0, search ? 100 : 150).map((s) => (
@@ -165,7 +165,7 @@ export default async function MarketPage({ searchParams }: PageProps<"/market">)
 
       {tab === "watchlist" && (
         <WatchlistView
-          stocks={board.stocks.map(({ sleeperId, nbaId, name, team, position, price, change7, change30, spark }) => ({ sleeperId, nbaId, name, team, position, price, change7, change30, spark }))}
+          stocks={board.stocks.map(({ sleeperId, gsisId, name, team, position, price, change7, change30, spark }) => ({ sleeperId, gsisId, name, team, position, price, change7, change30, spark }))}
           leagueQuery={q}
         />
       )}
@@ -191,7 +191,7 @@ async function Portfolios({ leagueId, board }: { leagueId: string; board: NonNul
         {teams.map((t) => (
           <li key={t.rosterId} className="fcf-card p-3">
             <div className="flex items-center justify-between gap-2">
-              <Link href={`/league/${leagueId}/team/${t.rosterId}`} className="truncate font-semibold hover:text-orange-400">{t.name}</Link>
+              <Link href={`/league/${leagueId}/team/${t.rosterId}`} className="truncate font-semibold hover:text-brand-400">{t.name}</Link>
               <OutlookBadge label={t.label} />
             </div>
             <div className="mt-1 flex flex-wrap items-baseline gap-x-4 text-sm">
@@ -236,8 +236,8 @@ async function Trades({ leagueId, profile, q }: { leagueId: string; profile: str
                 <ul className="mt-1 space-y-1 text-sm">
                   {s.players.map((p) => (
                     <li key={p.sleeperId} className="flex items-center gap-2">
-                      <PlayerAvatar sleeperId={p.sleeperId} nbaId={p.nbaId} name={p.name} team={p.team} size={22} />
-                      <Link href={`/player/${p.sleeperId}${q}`} className="truncate hover:text-orange-400">{p.name}</Link>
+                      <PlayerAvatar sleeperId={p.sleeperId} gsisId={p.gsisId} name={p.name} team={p.team} size={22} />
+                      <Link href={`/player/${p.sleeperId}${q}`} className="truncate hover:text-brand-400">{p.name}</Link>
                       <span className="ml-auto font-mono text-xs text-zinc-400">
                         {p.valueThen != null ? (p.valueThen / 100).toFixed(1) : "—"} → {p.valueNow != null ? (p.valueNow / 100).toFixed(1) : "—"}
                       </span>

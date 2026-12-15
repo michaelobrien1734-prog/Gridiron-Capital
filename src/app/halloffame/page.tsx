@@ -87,7 +87,7 @@ export default async function HallOfFamePage({ searchParams }: PageProps<"/hallo
           <div role="note" className="fcf-card p-4 text-base text-zinc-300">
             No completed seasons yet: your league&apos;s history starts in {h.seasons[0]?.season}. Records below are this season so far; titles, finals and
             inductions fill in when the season ends.{" "}
-            <Link href={keep({ demo: "1" })} className="font-semibold text-orange-400 underline">Preview with demo data</Link>
+            <Link href={keep({ demo: "1" })} className="font-semibold text-brand-400 underline">Preview with demo data</Link>
           </div>
         )
       )}
@@ -118,27 +118,27 @@ export default async function HallOfFamePage({ searchParams }: PageProps<"/hallo
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
           <h2 id="rank" className="fcf-h2 !mb-0">All-time {by === "manager" ? "managers" : "franchises"}</h2>
           <div className="flex gap-1 rounded-full bg-black/30 p-1 ring-1 ring-white/5">
-            <Link href={keep({ by: "manager", manager: "" })} className={`rounded-full px-4 py-1.5 text-sm font-semibold ${by === "manager" ? "bg-orange-500 text-zinc-950" : "text-zinc-300 hover:text-white"}`}>Managers</Link>
-            <Link href={keep({ by: "franchise", manager: "" })} className={`rounded-full px-4 py-1.5 text-sm font-semibold ${by === "franchise" ? "bg-orange-500 text-zinc-950" : "text-zinc-300 hover:text-white"}`}>Franchises</Link>
+            <Link href={keep({ by: "manager", manager: "" })} className={`rounded-full px-4 py-1.5 text-sm font-semibold ${by === "manager" ? "bg-brand-500 text-zinc-950" : "text-zinc-300 hover:text-white"}`}>Managers</Link>
+            <Link href={keep({ by: "franchise", manager: "" })} className={`rounded-full px-4 py-1.5 text-sm font-semibold ${by === "franchise" ? "bg-brand-500 text-zinc-950" : "text-zinc-300 hover:text-white"}`}>Franchises</Link>
           </div>
         </div>
         <ol className="space-y-4">
           {rows.map((m, i) => {
             const isSel = selected?.key === m.key;
             return (
-              <li key={m.key} className={`fcf-card p-5 ${m.inducted ? "!border-amber-400/50 shadow-[0_0_30px_-10px_rgba(251,191,36,0.45)]" : ""} ${isSel ? "!border-orange-500/60" : ""}`}>
+              <li key={m.key} className={`fcf-card p-5 ${m.inducted ? "!border-amber-400/50 shadow-[0_0_30px_-10px_rgba(251,191,36,0.45)]" : ""} ${isSel ? "!border-brand-500/60" : ""}`}>
                 <div className="flex flex-wrap items-center gap-4">
                   <span className={`w-7 text-center font-[family-name:var(--font-display)] text-2xl ${i === 0 ? "text-amber-300" : "text-zinc-500"}`}>{i + 1}</span>
                   <FantasyTeamLogo src={logos[m.key]} name={m.name} size={56} />
                   <div className="min-w-[11rem] flex-1">
-                    <Link href={keep({ manager: isSel ? "" : m.key })} className="text-xl font-bold hover:text-orange-400">{m.name}</Link>
+                    <Link href={keep({ manager: isSel ? "" : m.key })} className="text-xl font-bold hover:text-brand-400">{m.name}</Link>
                     {subtitle(m.key) && subtitle(m.key) !== m.name && <div className="text-sm text-zinc-400">{subtitle(m.key)}</div>}
                     {m.inducted && (
                       <span className="mt-1 inline-block whitespace-nowrap rounded-md bg-gradient-to-r from-amber-300 to-amber-500 px-2 py-0.5 text-sm font-bold text-zinc-950">★ HALL OF FAMER</span>
                     )}
                   </div>
                   <div className="ml-auto text-right">
-                    <div className="font-[family-name:var(--font-display)] text-4xl leading-none text-orange-400">{m.score}</div>
+                    <div className="font-[family-name:var(--font-display)] text-4xl leading-none text-brand-400">{m.score}</div>
                     <div className="text-xs uppercase tracking-wider text-zinc-500">HoF score</div>
                   </div>
                 </div>
@@ -159,7 +159,7 @@ export default async function HallOfFamePage({ searchParams }: PageProps<"/hallo
                 </div>
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm text-zinc-400">
                   <span>{m.seasons.length} season{m.seasons.length === 1 ? "" : "s"} · playoff record {m.playoffWins}-{m.playoffLosses}</span>
-                  <Link href={keep({ manager: isSel ? "" : m.key })} className="font-semibold text-orange-400 hover:text-orange-300">
+                  <Link href={keep({ manager: isSel ? "" : m.key })} className="font-semibold text-brand-400 hover:text-brand-300">
                     {isSel ? "Hide seasons ▲" : "Season by season ▼"}
                   </Link>
                 </div>
@@ -173,7 +173,7 @@ export default async function HallOfFamePage({ searchParams }: PageProps<"/hallo
                         <span className="font-mono text-base">{s.wins}-{s.losses}{s.ties ? `-${s.ties}` : ""}</span>
                         <span className="text-sm text-zinc-400">seed {s.seed ?? "—"} · {Math.round(s.pointsFor).toLocaleString()} pts</span>
                         <span className={`rounded-md px-2 py-0.5 text-sm font-semibold ${s.finish === "Champion" ? "bg-amber-400 text-zinc-950" : "bg-white/5 text-zinc-300"}`}>{s.finish}</span>
-                        {s.awards.length > 0 && <span className="w-full text-sm text-orange-300">{s.awards.join(" · ")}</span>}
+                        {s.awards.length > 0 && <span className="w-full text-sm text-brand-300">{s.awards.join(" · ")}</span>}
                       </li>
                     ))}
                   </ul>
@@ -190,7 +190,7 @@ export default async function HallOfFamePage({ searchParams }: PageProps<"/hallo
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {records.map((r) => (
               <li key={r.label} className="fcf-card p-5">
-                <div className="text-sm font-semibold uppercase tracking-wider text-orange-300">{r.label}</div>
+                <div className="text-sm font-semibold uppercase tracking-wider text-brand-300">{r.label}</div>
                 <div className="mt-1 font-[family-name:var(--font-display)] text-4xl leading-none text-zinc-50">{r.value}</div>
                 <div className="mt-3 flex items-center gap-2">
                   <div className="flex -space-x-2">
@@ -222,13 +222,13 @@ export default async function HallOfFamePage({ searchParams }: PageProps<"/hallo
             ["threshold", "Score to get in", criteria.threshold],
           ] as const).map(([name, text, value]) => (
             <label key={name} className="flex flex-col gap-1.5">
-              <span className="text-sm text-zinc-300">{text}</span>
-              <input type="number" name={name} defaultValue={value} min={0} step="any" className="rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 font-mono text-base" />
+              <span className="fcf-label">{text}</span>
+              <input type="number" name={name} defaultValue={value} min={0} step="any" className="fcf-input font-mono" />
             </label>
           ))}
           <div className="flex items-center gap-4 sm:col-span-3 lg:col-span-6">
-            <button className="rounded-md bg-orange-500 px-4 py-2 text-base font-medium text-zinc-950 hover:bg-orange-400">Apply</button>
-            <Link href={`/halloffame?${new URLSearchParams({ ...(leagueId ? { league: leagueId } : {}), ...(demo ? { demo: "1" } : {}) })}`} className="text-base text-zinc-400 hover:text-orange-400">Reset to defaults</Link>
+            <button className="fcf-btn">Apply</button>
+            <Link href={`/halloffame?${new URLSearchParams({ ...(leagueId ? { league: leagueId } : {}), ...(demo ? { demo: "1" } : {}) })}`} className="text-base text-zinc-400 hover:text-brand-400">Reset to defaults</Link>
           </div>
         </form>
         <p className="mt-3 text-sm text-zinc-500">

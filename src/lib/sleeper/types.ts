@@ -1,7 +1,7 @@
-// Typed shapes of the Sleeper NBA API responses we use.
-// Verified against a live NBA league on 2026-11-19.
+// Typed shapes of the Sleeper NFL API responses we use.
+// Same shapes as the NBA API (verified 2026-11-19); NFL player IDs checked 2026-12-15.
 
-export interface SleeperNbaState {
+export interface SleeperNflState {
   season: string;
   previous_season: string;
   season_type: string;
@@ -139,4 +139,7 @@ export interface SleeperPlayer {
   weight?: string | null; // lbs, as a string
   active?: boolean;
   search_rank?: number | null;
+  gsis_id?: string | null;
+  espn_id?: number | string | null;
+  yahoo_id?: number | string | null;
 }

@@ -78,7 +78,7 @@ export default async function RivalriesPage({ searchParams }: PageProps<"/rivalr
           <div role="note" className="fcf-card p-4 text-base text-zinc-300">
             Your league&apos;s history starts this season, so rivalries cover {h.seasons.at(-1)?.season} regular-season games so far. Playoff meetings and
             multi-season records fill in as seasons finish.{" "}
-            <Link href={base({ demo: "1" })} className="font-semibold text-orange-400 underline">Preview with demo data</Link>
+            <Link href={base({ demo: "1" })} className="font-semibold text-brand-400 underline">Preview with demo data</Link>
           </div>
         )
       )}
@@ -87,7 +87,7 @@ export default async function RivalriesPage({ searchParams }: PageProps<"/rivalr
         <section className="fcf-card space-y-6 p-5 sm:p-6" aria-labelledby="pair">
           <div className="flex items-center justify-between gap-2">
             <h2 id="pair" className="fcf-h2 !mb-0">Head to head</h2>
-            <Link href={base({})} className="text-base text-zinc-400 hover:text-orange-400">← All rivalries</Link>
+            <Link href={base({})} className="text-base text-zinc-400 hover:text-brand-400">← All rivalries</Link>
           </div>
 
           {/* Face-off */}
@@ -105,9 +105,9 @@ export default async function RivalriesPage({ searchParams }: PageProps<"/rivalr
             })}
             <div className="order-2 text-center">
               <div className="font-[family-name:var(--font-display)] text-5xl leading-none tracking-tight sm:text-7xl">
-                <span className={detail.aWins >= detail.bWins ? "text-orange-400" : "text-zinc-300"}>{detail.aWins}</span>
+                <span className={detail.aWins >= detail.bWins ? "text-brand-400" : "text-zinc-300"}>{detail.aWins}</span>
                 <span className="text-zinc-600">–</span>
-                <span className={detail.bWins >= detail.aWins ? "text-orange-400" : "text-zinc-300"}>{detail.bWins}</span>
+                <span className={detail.bWins >= detail.aWins ? "text-brand-400" : "text-zinc-300"}>{detail.bWins}</span>
               </div>
               <div className="mt-1 text-sm uppercase tracking-widest text-zinc-400">Series{detail.ties ? ` · ${detail.ties} tie${detail.ties > 1 ? "s" : ""}` : ""}</div>
             </div>
@@ -167,7 +167,7 @@ export default async function RivalriesPage({ searchParams }: PageProps<"/rivalr
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={cardUrl} alt={`Rivalry card: ${label(detail.a)} vs ${label(detail.b)}, ${detail.aWins}-${detail.bWins}`} className="fcf-card w-full max-w-xl" />
             <div className="mt-3 flex flex-wrap gap-2">
-              <a href={cardUrl} download="rivalry.png" className="rounded-md bg-orange-500 px-4 py-2 text-base font-medium text-zinc-950 hover:bg-orange-400">Download image</a>
+              <a href={cardUrl} download="rivalry.png" className="rounded-md bg-brand-500 px-4 py-2 text-base font-medium text-zinc-950 hover:bg-brand-400">Download image</a>
               <CopyLinkButton path={cardUrl} />
             </div>
           </div>
@@ -180,7 +180,7 @@ export default async function RivalriesPage({ searchParams }: PageProps<"/rivalr
           <ol className="grid gap-4 md:grid-cols-2">
             {list.slice(0, 20).map((r, i) => (
               <li key={`${r.a}|${r.b}`}>
-                <Link href={base({ a: r.a, b: r.b })} className="fcf-card block p-5 hover:!border-orange-500/50">
+                <Link href={base({ a: r.a, b: r.b })} className="fcf-card block p-5 hover:!border-brand-500/50">
                   <div className="flex items-center gap-3">
                     <span className="w-6 text-center font-mono text-lg text-zinc-500">{i + 1}</span>
                     <div className="flex -space-x-3">
@@ -192,7 +192,7 @@ export default async function RivalriesPage({ searchParams }: PageProps<"/rivalr
                       <div className="truncate text-base font-bold text-zinc-300"><span className="text-sm font-normal text-zinc-500">vs</span> {label(r.b)}</div>
                     </div>
                     <div className="text-right">
-                      <div className="font-[family-name:var(--font-display)] text-3xl leading-none text-orange-400">{r.aWins}–{r.bWins}{r.ties ? `–${r.ties}` : ""}</div>
+                      <div className="font-[family-name:var(--font-display)] text-3xl leading-none text-brand-400">{r.aWins}–{r.bWins}{r.ties ? `–${r.ties}` : ""}</div>
                       <div className="text-xs uppercase tracking-wider text-zinc-500">series</div>
                     </div>
                   </div>
@@ -201,7 +201,7 @@ export default async function RivalriesPage({ searchParams }: PageProps<"/rivalr
                     <span className="rounded-full bg-white/5 px-3 py-1 text-zinc-300 ring-1 ring-white/10">Avg margin {r.avgMargin.toFixed(1)}</span>
                     {r.closest && <span className="rounded-full bg-white/5 px-3 py-1 text-zinc-300 ring-1 ring-white/10">Closest {r.closest.margin.toFixed(1)}</span>}
                     {r.upsets > 0 && <span className="rounded-full bg-amber-400/15 px-3 py-1 text-amber-300 ring-1 ring-amber-400/30">{r.upsets} upset{r.upsets > 1 ? "s" : ""}</span>}
-                    {r.playoffMeetings > 0 && <span className="rounded-full bg-orange-500/15 px-3 py-1 text-orange-300 ring-1 ring-orange-500/30">{r.playoffMeetings} playoff game{r.playoffMeetings > 1 ? "s" : ""}</span>}
+                    {r.playoffMeetings > 0 && <span className="rounded-full bg-brand-500/15 px-3 py-1 text-brand-300 ring-1 ring-brand-500/30">{r.playoffMeetings} playoff game{r.playoffMeetings > 1 ? "s" : ""}</span>}
                   </div>
                 </Link>
               </li>

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { isLeagueId, parseLeagueInput, providerOf } from "@/lib/league/ids";
 import { parseYahooLeague, ycoll, ymerge, yahooSlot } from "@/lib/yahoo/league";
 
-const meta = [{ league_key: "466.l.777" }, { league_id: "777" }, { name: "Yahoo Hoops" }, { scoring_type: "headpoint" }, { current_week: 3 }, { start_week: 1 }, { end_week: 20 }, { season: "2026" }, { draft_status: "postdraft" }, { is_finished: 0 }];
+const meta = [{ league_key: "466.l.777" }, { league_id: "777" }, { name: "Yahoo Gridiron" }, { scoring_type: "headpoint" }, { current_week: 3 }, { start_week: 1 }, { end_week: 17 }, { season: "2026" }, { draft_status: "postdraft" }, { is_finished: 0 }];
 
 const team = (id: number, name: string, extra: object[]) => ({
   team: [[{ team_key: `466.l.777.t.${id}` }, { team_id: String(id) }, { name }, [], { team_logos: [{ team_logo: { size: "large", url: `https://img.yahoo/${id}.png` } }] }, { managers: [{ manager: { nickname: `mgr${id}` } }] }], ...extra],
@@ -13,12 +13,12 @@ const player = (name: string, abbr: string, pos: string) => ({
 
 const raw = {
   settings: { fantasy_content: { league: [meta, { settings: [{
-    playoff_start_week: "19", num_playoff_teams: "4",
+    playoff_start_week: "15", num_playoff_teams: "4",
     roster_positions: [
-      { roster_position: { position: "PG", count: 1 } }, { roster_position: { position: "Util", count: 2 } },
-      { roster_position: { position: "BN", count: 3 } }, { roster_position: { position: "IL", count: 1 } }, { roster_position: { position: "IL+", count: 1 } },
+      { roster_position: { position: "QB", count: 1 } }, { roster_position: { position: "W/R/T", count: 2 } },
+      { roster_position: { position: "BN", count: 3 } }, { roster_position: { position: "IR", count: 2 } },
     ],
-    stat_modifiers: { stats: [{ stat: { stat_id: 12, value: "1" } }, { stat: { stat_id: 15, value: "1.2" } }, { stat: { stat_id: 19, value: "-1" } }, { stat: { stat_id: 23, value: "-2" } }] },
+    stat_modifiers: { stats: [{ stat: { stat_id: 11, value: "1" } }, { stat: { stat_id: 12, value: "0.1" } }, { stat: { stat_id: 16, value: "2" } }, { stat: { stat_id: 23, value: "-2" } }] },
   }] }] } },
   standings: { fantasy_content: { league: [meta, { standings: [{ teams: {
     "0": team(1, "Alpha", [{ team_points: { total: "900.5" } }, { team_standings: { rank: 1, points_for: "900.5", outcome_totals: { wins: "2", losses: "0", ties: 0 } } }]),
@@ -26,7 +26,7 @@ const raw = {
     count: 2,
   } }] }] } },
   rosters: { fantasy_content: { league: [meta, { teams: {
-    "0": team(1, "Alpha", [{ roster: { "0": { players: { "0": player("Luka Dončić", "LAL", "PG"), "1": player("Bench Guy", "BOS", "BN"), "2": player("Hurt Guy", "NYK", "IL+"), count: 3 } }, coverage_type: "date" } }]),
+    "0": team(1, "Alpha", [{ roster: { "0": { players: { "0": player("Josh Allen", "BUF", "QB"), "1": player("Bench Guy", "KC", "BN"), "2": player("Hurt Guy", "NYG", "IR"), count: 3 } }, coverage_type: "date" } }]),
     "1": team(2, "Bravo", [{ roster: { "0": { players: { count: 0 } } } }]),
     count: 2,
   } }] } },
@@ -46,15 +46,16 @@ describe("Yahoo helpers", () => {
     expect(ycoll({ "1": { x: "b" }, "0": { x: "a" }, count: 2 }, "x")).toEqual(["a", "b"]);
   });
   it("maps roster positions to slots", () => {
-    expect(yahooSlot("PG")).toBe("STARTER");
-    expect(yahooSlot("Util")).toBe("STARTER");
+    expect(yahooSlot("QB")).toBe("STARTER");
+    expect(yahooSlot("W/R/T")).toBe("STARTER");
+    expect(yahooSlot("IR")).toBe("IR");
     expect(yahooSlot("BN")).toBe("BENCH");
     expect(yahooSlot("IL+")).toBe("IR");
   });
   it("handles Yahoo league ids and links", () => {
     expect(isLeagueId("yahoo-12345")).toBe(true);
     expect(providerOf("yahoo-12345")).toBe("yahoo");
-    expect(parseLeagueInput("yahoo", "https://basketball.fantasysports.yahoo.com/nba/12345")).toBe("yahoo-12345");
+    expect(parseLeagueInput("yahoo", "https://football.fantasysports.yahoo.com/f1/12345")).toBe("yahoo-12345");
     expect(parseLeagueInput("yahoo", "466.l.12345")).toBe("yahoo-12345");
   });
 });
@@ -62,12 +63,12 @@ describe("Yahoo helpers", () => {
 describe("Yahoo translation", () => {
   const l = parseYahooLeague("yahoo-777", raw);
   it("reads league settings and points scoring", () => {
-    expect(l.name).toBe("Yahoo Hoops");
+    expect(l.name).toBe("Yahoo Gridiron");
     expect(l.scoringType).toBe("POINTS");
-    expect(l.scoringSettings).toEqual({ pts: 1, reb: 1.2, to: -1 });
+    expect(l.scoringSettings).toEqual({ rec: 1, rec_yd: 0.1, pass_2pt: 2, rush_2pt: 2, rec_2pt: 2 });
     expect(l.settings.ignoredStatIds).toEqual([23]);
-    expect(l.slotCounts).toEqual({ PG: 1, UTIL: 2, BN: 3, IR: 2 });
-    expect(l.settings).toMatchObject({ type: 0, playoff_week_start: 19, playoff_teams: 4, leg: 3 });
+    expect(l.slotCounts).toEqual({ QB: 1, FLEX: 2, BN: 3, IR: 2 });
+    expect(l.settings).toMatchObject({ type: 0, playoff_week_start: 15, playoff_teams: 4, leg: 3 });
     expect(l.picks).toEqual([]);
   });
   it("reads teams, records, logos, managers and rosters", () => {
@@ -75,9 +76,9 @@ describe("Yahoo translation", () => {
     expect(l.teams[0].avatar).toBe("https://img.yahoo/1.png");
     expect(l.teams[0].fpts).toBe(900.5);
     expect(l.teams[0].players).toEqual([
-      { name: "Luka Dončić", team: "LAL", slot: "STARTER" },
-      { name: "Bench Guy", team: "BOS", slot: "BENCH" },
-      { name: "Hurt Guy", team: "NYK", slot: "IR" },
+      { name: "Josh Allen", team: "BUF", slot: "STARTER" },
+      { name: "Bench Guy", team: "KC", slot: "BENCH" },
+      { name: "Hurt Guy", team: "NYG", slot: "IR" },
     ]);
   });
   it("reads the schedule, with future weeks unscored", () => {

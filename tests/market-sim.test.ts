@@ -5,7 +5,7 @@ import { estimateCv } from "@/lib/sim/league";
 import { draftSlotDistribution, mulberry32, playBracket, rankTeams, simulateSeason } from "@/lib/sim/season";
 
 const snap = (o: Partial<SnapPoint>): SnapPoint => ({
-  date: "2026-11-01", value: 3000, rate36: 30, mpg: 30, availability: 0.9, longTerm: 25, reconstructed: false, ...o,
+  date: "2026-11-01", value: 3000, rate100: 25, snap: 70, availability: 0.9, longTerm: 25, reconstructed: false, ...o,
 });
 
 describe("stock market", () => {
@@ -15,23 +15,23 @@ describe("stock market", () => {
   });
 
   it("explains a move by its biggest driver", () => {
-    const d = explainChange(snap({}), snap({ value: 3600, mpg: 36 }));
+    const d = explainChange(snap({}), snap({ value: 3600, snap: 84 }));
     expect(d[0].key).toBe("opportunity");
     expect(d[0].pct).toBeCloseTo(0.2);
   });
 
-  it("buy low when value drops but per-minute production holds", () => {
+  it("buy low when value drops but per-snap production holds", () => {
     const s = signal(snap({}), snap({ value: 2400, availability: 0.6 }), 25);
     expect(s?.kind).toBe("buy-low");
     expect(s?.reason).toContain("injury");
   });
 
-  it("sell high on a minutes spike without better play, or for older risers", () => {
-    expect(signal(snap({}), snap({ value: 3900, mpg: 38 }), 24)?.kind).toBe("sell-high");
-    expect(signal(snap({}), snap({ value: 3900, rate36: 31 }), 31)?.kind).toBe("sell-high");
+  it("sell high on a snap-share spike without better play, or for older risers", () => {
+    expect(signal(snap({}), snap({ value: 3900, snap: 89 }), 24)?.kind).toBe("sell-high");
+    expect(signal(snap({}), snap({ value: 3900, rate100: 25.8 }), 31)?.kind).toBe("sell-high");
     expect(signal(snap({}), snap({ value: 3100 }), 24)).toBeNull();
     // a small starting value is the model learning about a new player, not a spike
-    expect(signal(snap({ value: 300 }), snap({ value: 3000, rate36: 45 }), 20)).toBeNull();
+    expect(signal(snap({ value: 300 }), snap({ value: 3000, rate100: 37.5 }), 20)).toBeNull();
   });
 
   it("finds the snapshot at or before a date", () => {

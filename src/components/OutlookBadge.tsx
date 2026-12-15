@@ -4,7 +4,7 @@ import type { Label } from "@/lib/league/outlook";
 const STYLES: Record<Label, string> = {
   GOAT: "bg-yellow-400 text-zinc-950 ring-1 ring-yellow-200", // gold
   Powerhouse: "bg-blue-900 text-blue-50 ring-1 ring-blue-500", // dark blue
-  "Elite Contender": "bg-orange-500 text-zinc-950",
+  "Elite Contender": "bg-brand-500 text-zinc-950",
   "Fringe Contender": "bg-green-600 text-green-50",
   "No Man's Land": "bg-pink-500 text-pink-50",
   Rebuilding: "bg-sky-400 text-sky-950", // light blue (Powerhouse is the dark blue)

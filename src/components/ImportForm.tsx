@@ -98,7 +98,7 @@ export function ImportForm({ yahoo = true }: { yahoo?: boolean }) {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "Lookup failed");
       setLeagues(data.leagues);
-      if (data.leagues.length === 0) setError(`${data.user.displayName} has no ${data.season} NBA leagues.`);
+      if (data.leagues.length === 0) setError(`${data.user.displayName} has no ${data.season} NFL leagues.`);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Lookup failed");
     } finally {
@@ -121,7 +121,7 @@ export function ImportForm({ yahoo = true }: { yahoo?: boolean }) {
               setNote(null);
               setLeagues(null);
             }}
-            className={`rounded-full px-3 py-1.5 text-sm font-semibold transition sm:px-4 ${provider === p.key ? "bg-orange-500 text-zinc-950" : "text-zinc-300 hover:text-white"}`}
+            className={`rounded-full px-3 py-1.5 text-sm font-semibold transition sm:px-4 ${provider === p.key ? "bg-brand-500 text-zinc-950" : "text-zinc-300 hover:text-white"}`}
           >
             {p.label}
           </button>
@@ -131,18 +131,18 @@ export function ImportForm({ yahoo = true }: { yahoo?: boolean }) {
       {provider === "yahoo" ? (
         <YahooConnect onImport={importLeague} busy={busy} />
       ) : (
-      <form onSubmit={onSubmit} className="flex flex-col gap-2 sm:flex-row">
+      <form onSubmit={onSubmit} className="flex flex-col gap-3 sm:flex-row">
         <input
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder={current.placeholder}
-          className="flex-1 rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2 outline-none focus:border-orange-400"
+          className="fcf-input flex-1"
           aria-label={current.placeholder}
         />
         <button
           type="submit"
           disabled={busy !== null}
-          className="rounded-md bg-orange-500 px-4 py-2 font-medium text-zinc-950 hover:bg-orange-400 disabled:opacity-50"
+          className="fcf-btn"
         >
           {busy === "lookup" ? "Looking up…" : busy ? "Importing…" : "Import"}
         </button>
@@ -163,7 +163,7 @@ export function ImportForm({ yahoo = true }: { yahoo?: boolean }) {
               <button
                 onClick={() => importLeague(l.leagueId)}
                 disabled={busy !== null}
-                className="rounded-md border border-orange-500 px-3 py-1 text-sm text-orange-400 hover:bg-orange-500/10 disabled:opacity-50"
+                className="rounded-md border border-brand-500 px-3 py-1 text-sm text-brand-400 hover:bg-brand-500/10 disabled:opacity-50"
               >
                 {busy === l.leagueId ? "Importing…" : "Import"}
               </button>

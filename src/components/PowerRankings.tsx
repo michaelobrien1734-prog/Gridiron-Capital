@@ -10,20 +10,18 @@ const COLS = [
   { key: "overall", label: "Overall", title: "Star-weighted dynasty value of players + picks" },
   { key: "current", label: "Current", title: "Best Year-1 starting lineup (projected FP/G)" },
   { key: "future", label: "Future", title: "Star-weighted value of Years 2–5 + picks" },
-  { key: "PG", label: "PG", title: "Top players at primary position" },
-  { key: "SG", label: "SG", title: "Top players at primary position" },
-  { key: "SF", label: "SF", title: "Top players at primary position" },
-  { key: "PF", label: "PF", title: "Top players at primary position" },
-  { key: "C", label: "C", title: "Top players at primary position" },
+  { key: "QB", label: "QB", title: "Top players at the position" },
+  { key: "RB", label: "RB", title: "Top players at the position" },
+  { key: "WR", label: "WR", title: "Top players at the position" },
+  { key: "TE", label: "TE", title: "Top players at the position" },
   { key: "picks", label: "Picks", title: "Total value of owned draft picks" },
 ] as const;
-const POSITIONS = ["PG", "SG", "SF", "PF", "C"] as const;
+const POSITIONS = ["QB", "RB", "WR", "TE"] as const;
 const POS_COLOR: Record<string, string> = {
-  PG: "bg-sky-500 text-sky-950",
-  SG: "bg-emerald-500 text-emerald-950",
-  SF: "bg-violet-400 text-violet-950",
-  PF: "bg-pink-500 text-pink-950",
-  C: "bg-amber-400 text-amber-950",
+  QB: "bg-sky-500 text-sky-950",
+  RB: "bg-emerald-500 text-emerald-950",
+  WR: "bg-violet-400 text-violet-950",
+  TE: "bg-pink-500 text-pink-950",
 };
 const SLOT_DOT: Record<string, { cls: string; label: string }> = {
   STARTER: { cls: "bg-emerald-400", label: "Starting" },
@@ -79,10 +77,10 @@ function RosterDropdown({ team, leagueId, teams }: { team: LeagueTeam; leagueId:
                 {players.map((p) => (
                   <li key={p.sleeperId} className="flex items-center gap-2 border-b border-white/5 bg-zinc-900/60 last:border-b-0">
                     <span className="relative ml-2 shrink-0">
-                      <PlayerAvatar sleeperId={p.sleeperId} nbaId={p.nbaId} name={p.name} size={30} />
+                      <PlayerAvatar sleeperId={p.sleeperId} gsisId={p.gsisId} name={p.name} size={30} />
                       <span className={`absolute -left-0.5 -top-0.5 h-2.5 w-2.5 rounded-full ring-2 ring-zinc-900 ${SLOT_DOT[p.slot]?.cls}`} title={SLOT_DOT[p.slot]?.label} />
                     </span>
-                    <Link href={`/player/${p.sleeperId}?league=${leagueId}`} className="min-w-0 flex-1 truncate py-2 text-sm hover:text-orange-300">
+                    <Link href={`/player/${p.sleeperId}?league=${leagueId}`} className="min-w-0 flex-1 truncate py-2 text-sm hover:text-brand-300">
                       {p.name}
                       {p.injuryStatus && <span className="ml-1 text-xs font-semibold text-red-400">{p.injuryStatus}</span>}
                     </Link>
@@ -97,7 +95,7 @@ function RosterDropdown({ team, leagueId, teams }: { team: LeagueTeam; leagueId:
           );
         })}
         <div>
-          <span className="mb-2 inline-block rounded-md bg-orange-500 px-2 py-0.5 text-xs font-bold text-orange-950">Picks Rank: {team.outlook.ranks.picks}</span>
+          <span className="mb-2 inline-block rounded-md bg-brand-500 px-2 py-0.5 text-xs font-bold text-brand-950">Picks Rank: {team.outlook.ranks.picks}</span>
           <ul className="overflow-hidden rounded-xl border border-white/10">
             {team.picks.map((p) => (
               <li key={`${p.season}-${p.round}-${p.originalRosterId}`} className="flex items-center justify-between border-b border-white/5 bg-zinc-900/60 px-3 py-2 text-sm last:border-b-0">
@@ -109,7 +107,7 @@ function RosterDropdown({ team, leagueId, teams }: { team: LeagueTeam; leagueId:
           </ul>
         </div>
       </div>
-      <Link href={`/league/${leagueId}/team/${team.rosterId}`} className="inline-block text-sm font-semibold text-orange-400 hover:text-orange-300">
+      <Link href={`/league/${leagueId}/team/${team.rosterId}`} className="inline-block text-sm font-semibold text-brand-400 hover:text-brand-300">
         Full team page →
       </Link>
     </div>
@@ -159,14 +157,14 @@ export function PowerRankings({ leagueId, teams }: { leagueId: string; teams: Le
                         </span>
                       )}
                       <span className="min-w-0">
-                        <span className="block max-w-[180px] truncate text-[15px] font-semibold leading-tight text-zinc-100 group-hover:text-orange-400">
+                        <span className="block max-w-[180px] truncate text-[15px] font-semibold leading-tight text-zinc-100 group-hover:text-brand-400">
                           {t.teamName}
                         </span>
                         <span className="block text-xs text-zinc-500">
                           {t.record} · @{t.ownerName}
                         </span>
                       </span>
-                      <svg aria-hidden viewBox="0 0 20 20" className={`ml-auto h-4 w-4 shrink-0 text-zinc-500 transition group-hover:text-orange-400 ${isOpen ? "rotate-180 text-orange-400" : ""}`} fill="currentColor">
+                      <svg aria-hidden viewBox="0 0 20 20" className={`ml-auto h-4 w-4 shrink-0 text-zinc-500 transition group-hover:text-brand-400 ${isOpen ? "rotate-180 text-brand-400" : ""}`} fill="currentColor">
                         <path d="M5.3 7.3a1 1 0 0 1 1.4 0L10 10.6l3.3-3.3a1 1 0 1 1 1.4 1.4l-4 4a1 1 0 0 1-1.4 0l-4-4a1 1 0 0 1 0-1.4Z" />
                       </svg>
                     </button>

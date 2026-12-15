@@ -40,11 +40,12 @@ describe("power rankings", () => {
   });
 
   it("builds the best lineup respecting slot eligibility", () => {
-    const players = [player("c1", "C", 40, 0), player("c2", "C", 35, 0), player("g1", "PG", 20, 0, ["PG", "SG"])];
-    const lineup = bestLineup(players, { PG: 1, C: 1, UTIL: 1 });
-    expect(lineup.find((l) => l.slot === "C")?.sleeperId).toBe("c1");
-    expect(lineup.find((l) => l.slot === "UTIL")?.sleeperId).toBe("c2");
-    expect(lineup.find((l) => l.slot === "PG")?.sleeperId).toBe("g1");
+    const players = [player("q1", "QB", 22, 0), player("q2", "QB", 18, 0), player("r1", "RB", 15, 0), player("t1", "TE", 9, 0)];
+    const lineup = bestLineup(players, { QB: 1, RB: 1, FLEX: 1, SUPER_FLEX: 1 });
+    expect(lineup.find((l) => l.slot === "QB")?.sleeperId).toBe("q1");
+    expect(lineup.find((l) => l.slot === "SUPER_FLEX")?.sleeperId).toBe("q2");
+    expect(lineup.find((l) => l.slot === "RB")?.sleeperId).toBe("r1");
+    expect(lineup.find((l) => l.slot === "FLEX")?.sleeperId).toBe("t1");
   });
 
   it("orders standings by wins then points", () => {

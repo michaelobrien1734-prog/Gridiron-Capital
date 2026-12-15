@@ -1,5 +1,5 @@
 /**
- * Eye-catching page header in the home page's style: condensed display title with an orange accent,
+ * Eye-catching page header in the home page's style: condensed display title with a green accent,
  * drifting glow, grid texture and a large faint glyph. Children are the page's description / controls.
  */
 export function PageHero({
@@ -12,7 +12,7 @@ export function PageHero({
 }: {
   eyebrow: string;
   title: string;
-  /** Second line, rendered with the animated orange sheen. */
+  /** Second line, rendered with the animated green sheen. */
   accent?: string;
   /** SVG path data (24×24 viewBox) drawn huge and faint on the right. */
   glyph?: string;
@@ -23,17 +23,17 @@ export function PageHero({
   return (
     <section className="relative isolate overflow-hidden rounded-3xl border border-white/10 px-5 py-8 sm:px-8 sm:py-10">
       <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top_left,_#1c1917_0%,_#09090b_70%)]" />
-      <div aria-hidden className="fcf-glow absolute -right-24 -top-32 -z-10 h-80 w-80 rounded-full bg-orange-500/25 blur-[100px]" />
+      <div aria-hidden className="fcf-glow absolute -right-24 -top-32 -z-10 h-80 w-80 rounded-full bg-brand-500/25 blur-[100px]" />
       <div aria-hidden className="fcf-grid absolute inset-0 -z-10" />
       {glyph && (
-        <svg aria-hidden viewBox="0 0 24 24" className="absolute -right-6 top-1/2 -z-10 h-56 w-56 -translate-y-1/2 text-orange-500/10 sm:h-72 sm:w-72" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round">
+        <svg aria-hidden viewBox="0 0 24 24" className="absolute -right-6 top-1/2 -z-10 h-56 w-56 -translate-y-1/2 text-brand-500/10 sm:h-72 sm:w-72" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round">
           <path d={glyph} />
         </svg>
       )}
       <div className="flex flex-wrap items-end justify-between gap-6">
         <div className="min-w-0 max-w-3xl">
-          <span className="inline-flex items-center gap-2 rounded-full border border-orange-500/30 bg-orange-500/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-orange-300">
-            <span className="h-1.5 w-1.5 rounded-full bg-orange-400 shadow-[0_0_10px_2px_rgba(251,146,60,0.8)]" />
+          <span className="inline-flex items-center gap-2 rounded-full border border-brand-500/30 bg-brand-500/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-brand-300">
+            <span className="h-1.5 w-1.5 rounded-full bg-brand-400 shadow-[0_0_10px_2px_rgba(134,204,69,0.8)]" />
             {eyebrow}
           </span>
           <h1 className="mt-4 font-[family-name:var(--font-display)] text-5xl uppercase leading-[0.9] tracking-tight text-white sm:text-6xl lg:text-7xl">

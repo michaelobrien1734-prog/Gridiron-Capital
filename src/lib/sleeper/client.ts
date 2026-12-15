@@ -6,7 +6,7 @@ import type {
   SleeperLeagueUser,
   SleeperMatchup,
   SleeperTransaction,
-  SleeperNbaState,
+  SleeperNflState,
   SleeperPlayer,
   SleeperRoster,
   SleeperTradedPick,
@@ -53,10 +53,10 @@ async function get<T>(path: string, retries = 2): Promise<T> {
 }
 
 export const sleeper = {
-  nbaState: () => get<SleeperNbaState>("/state/nba"),
+  nflState: () => get<SleeperNflState>("/state/nfl"),
   user: (usernameOrId: string) => get<SleeperUser>(`/user/${encodeURIComponent(usernameOrId)}`),
   userLeagues: (userId: string, season: string) =>
-    get<SleeperLeague[]>(`/user/${userId}/leagues/nba/${season}`),
+    get<SleeperLeague[]>(`/user/${userId}/leagues/nfl/${season}`),
   league: (id: string) => get<SleeperLeague>(`/league/${id}`),
   rosters: (id: string) => get<SleeperRoster[]>(`/league/${id}/rosters`),
   users: (id: string) => get<SleeperLeagueUser[]>(`/league/${id}/users`),
@@ -68,7 +68,7 @@ export const sleeper = {
   winnersBracket: (id: string) => get<SleeperBracketGame[]>(`/league/${id}/winners_bracket`),
   losersBracket: (id: string) => get<SleeperBracketGame[]>(`/league/${id}/losers_bracket`),
   /** ~2.5 MB. Only call from the daily players sync, never per request. */
-  allPlayers: () => get<Record<string, SleeperPlayer>>("/players/nba"),
+  allPlayers: () => get<Record<string, SleeperPlayer>>("/players/nfl"),
 };
 
 export function sleeperAvatarUrl(avatar: string | null | undefined): string | null {

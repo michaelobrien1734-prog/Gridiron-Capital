@@ -2,7 +2,7 @@ import { providerOf } from "@/lib/league/ids";
 import { prisma } from "@/lib/db";
 import { ageFrom } from "@/lib/format";
 import { getModelConfig } from "@/lib/model/config";
-import { currentNbaSeason, seasonStartYear } from "@/lib/model/season";
+import { nextDraftSeason } from "@/lib/model/season";
 import { pickCurves, resolveProfile, valueMap } from "@/lib/values/queries";
 import { draftSlotDistribution } from "@/lib/sim/season";
 import { simulateLeague } from "@/lib/sim/league";
@@ -11,7 +11,7 @@ import type { SlotCounts } from "./roster-slots";
 
 export interface TeamPlayer {
   sleeperId: string;
-  nbaId: number | null;
+  gsisId: string | null;
   name: string;
   team: string | null;
   position: string; // primary
@@ -98,7 +98,7 @@ export async function getLeagueView(leagueId: string, moves: TradeMove[] = []) {
             sleeperId: rp.playerId,
             name: rp.player.fullName,
             age: ageFrom(rp.player.birthDate),
-            position: v?.position ?? rp.player.primaryPosition ?? rp.player.position ?? "SF",
+            position: v?.position ?? rp.player.position ?? "WR",
             eligible: rp.player.fantasyPositions,
             dynastyValue: v?.dynastyValue ?? 0,
             redraftValue: v?.redraftValue ?? 0,
@@ -113,7 +113,7 @@ export async function getLeagueView(leagueId: string, moves: TradeMove[] = []) {
 
   // How far through the fantasy regular season are we (for next-draft slot certainty)?
   const s = league.settings as { playoff_week_start?: number; start_week?: number };
-  const regWeeks = Math.max(1, (s.playoff_week_start ?? 20) - (s.start_week ?? 1));
+  const regWeeks = Math.max(1, (s.playoff_week_start ?? 15) - (s.start_week ?? 1));
   const played = Math.max(0, ...league.rosters.map((r) => r.wins + r.losses + r.ties));
 
   // Next draft's order from the season simulation (reverse final standings); cached for 10 minutes.
@@ -129,7 +129,8 @@ export async function getLeagueView(leagueId: string, moves: TradeMove[] = []) {
     picks: league.picks,
     slotCounts: league.slotCounts as SlotCounts,
     pickCurves: curves,
-    currentSeasonStartYear: seasonStartYear(currentNbaSeason()),
+    // "Next draft" = the upcoming rookie draft (offset 1 from this).
+    currentSeasonStartYear: Number(nextDraftSeason()) - 1,
     seasonProgress: played / regWeeks,
     cfg,
   });
@@ -153,7 +154,7 @@ export async function getLeagueView(leagueId: string, moves: TradeMove[] = []) {
         .get(r.rosterId)!
         .map(({ rp, v, outlook }) => ({
           sleeperId: rp.playerId,
-          nbaId: rp.player.nbaId,
+          gsisId: rp.player.gsisId,
           name: rp.player.fullName,
           team: rp.player.team,
           position: outlook.position,

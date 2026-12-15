@@ -33,7 +33,7 @@ export function RefreshButton({ leagueId }: { leagueId: string }) {
       <button
         onClick={refresh}
         disabled={busy}
-        className="rounded-md border border-zinc-700 px-3 py-1.5 text-sm hover:border-orange-400 disabled:opacity-50"
+        className="rounded-md border border-zinc-700 px-3 py-1.5 text-sm hover:border-brand-400 disabled:opacity-50"
       >
         {busy ? "Refreshing…" : `↻ Refresh from ${PROVIDER_LABEL[providerOf(leagueId)]}`}
       </button>

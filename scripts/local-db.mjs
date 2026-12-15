@@ -4,14 +4,14 @@
 //   npm run db:start   start in the background (creates ./.pgdata on first run)
 //   npm run db:stop    stop it
 //
-// Connection: postgres://postgres:postgres@localhost:5433/hardwood
+// Connection: postgres://postgres:postgres@localhost:5434/gridiron
 import { execFileSync, spawn } from "node:child_process";
 import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import pg from "pg";
 
-const PORT = 5433;
+const PORT = 5434;
 const DATA = resolve(".pgdata");
 const LOG = resolve(".pgdata.log");
 
@@ -54,10 +54,10 @@ async function start() {
   }
   const client = new pg.Client({ connectionString: `postgres://postgres:postgres@localhost:${PORT}/postgres` });
   await client.connect();
-  const { rowCount } = await client.query("SELECT 1 FROM pg_database WHERE datname = 'hardwood'");
-  if (!rowCount) await client.query("CREATE DATABASE hardwood");
+  const { rowCount } = await client.query("SELECT 1 FROM pg_database WHERE datname = 'gridiron'");
+  if (!rowCount) await client.query("CREATE DATABASE gridiron");
   await client.end();
-  console.log(`Postgres ready: postgres://postgres:postgres@localhost:${PORT}/hardwood`);
+  console.log(`Postgres ready: postgres://postgres:postgres@localhost:${PORT}/gridiron`);
 }
 
 function stop() {

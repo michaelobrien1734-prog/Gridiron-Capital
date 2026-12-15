@@ -1,6 +1,6 @@
 import { teamInfo, teamLogoUrl } from "@/lib/teams";
 
-/** NBA team abbreviation with its official logo (falls back to the plain text, e.g. "TOT" or FA). */
+/** NFL team abbreviation with its logo (falls back to the plain text, e.g. FA). */
 export function TeamLogo({ team, size = 22, showAbbr = true, bare = false, className = "" }: {
   team: string | null | undefined;
   size?: number;
@@ -19,7 +19,7 @@ export function TeamLogo({ team, size = 22, showAbbr = true, bare = false, class
           className="shrink-0 drop-shadow-[0_0_1.5px_rgba(255,255,255,0.55)]" style={{ width: size, height: size }} />
       )}
       {url && !bare && (
-        // Light badge so dark logos (Nets, Spurs, Raptors) stay visible on the dark page.
+        // Light badge so dark logos (Raiders, Saints, Steelers) stay visible on the dark page.
         <span className="inline-flex shrink-0 items-center justify-center rounded-md bg-zinc-100 p-0.5 shadow-sm" style={{ width: size + 4, height: size + 4 }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={url} alt={info ? `${info.name} logo` : ""} width={size} height={size} loading="lazy" style={{ width: size, height: size }} />

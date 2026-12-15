@@ -43,12 +43,15 @@ export function toPlayerRow(p: SleeperPlayer) {
     heightIn: toInt(p.height),
     weightLb: toInt(p.weight),
     jerseyNumber: p.number != null && p.number !== "" && Number.isFinite(Number(p.number)) ? Number(p.number) : null,
+    sleeperGsisId: p.gsis_id?.trim() || null,
+    espnId: toInt(p.espn_id),
+    yahooId: toInt(p.yahoo_id),
     newsUpdatedAt: p.news_updated && Number.isFinite(Number(p.news_updated)) ? new Date(Number(p.news_updated)).toISOString() : null,
   };
 }
 
 /**
- * Refresh the Player table from Sleeper's /players/nba.
+ * Refresh the Player table from Sleeper's /players/nfl.
  * Runs at most once per 24h unless `force` is set.
  */
 export async function syncSleeperPlayers({ force = false } = {}): Promise<PlayerSyncResult> {
@@ -64,7 +67,7 @@ export async function syncSleeperPlayers({ force = false } = {}): Promise<Player
     .map(toPlayerRow);
 
   // Bulk upsert in chunks via INSERT ... ON CONFLICT (2000+ rows; per-row upserts are slow remotely).
-  const COLS = 22;
+  const COLS = 25;
 
   // Injury history: record a row whenever a player's injury status / details change.
   const before = new Map(
@@ -95,6 +98,7 @@ export async function syncSleeperPlayers({ force = false } = {}): Promise<Player
         r.fantasyPositions, r.birthDate, r.yearsExp, r.status, r.injuryStatus,
         r.active, r.searchRank, r.injuryBodyPart, r.injuryNotes, r.injuryStartDate,
         r.depthChartPosition, r.depthChartOrder, r.heightIn, r.weightLb, r.newsUpdatedAt, r.jerseyNumber,
+        r.sleeperGsisId, r.espnId, r.yahooId,
       );
       const ph = Array.from({ length: COLS }, (_, k) => `$${b + k + 1}`);
       ph[7] = `${ph[7]}::date`;
@@ -105,7 +109,8 @@ export async function syncSleeperPlayers({ force = false } = {}): Promise<Player
     await prisma.$executeRawUnsafe(
       `INSERT INTO "Player" ("sleeperId","fullName","firstName","lastName","team","position",
          "fantasyPositions","birthDate","yearsExp","status","injuryStatus","active","searchRank","injuryBodyPart","injuryNotes","injuryStartDate",
-         "depthChartPosition","depthChartOrder","heightIn","weightLb","newsUpdatedAt","jerseyNumber","updatedAt")
+         "depthChartPosition","depthChartOrder","heightIn","weightLb","newsUpdatedAt","jerseyNumber",
+         "sleeperGsisId","espnId","yahooId","updatedAt")
        VALUES ${values.join(",")}
        ON CONFLICT ("sleeperId") DO UPDATE SET
          "fullName"=EXCLUDED."fullName","firstName"=EXCLUDED."firstName","lastName"=EXCLUDED."lastName",
@@ -115,7 +120,8 @@ export async function syncSleeperPlayers({ force = false } = {}): Promise<Player
          "injuryBodyPart"=EXCLUDED."injuryBodyPart","injuryNotes"=EXCLUDED."injuryNotes",
          "injuryStartDate"=EXCLUDED."injuryStartDate","depthChartPosition"=EXCLUDED."depthChartPosition",
          "depthChartOrder"=EXCLUDED."depthChartOrder","heightIn"=EXCLUDED."heightIn","weightLb"=EXCLUDED."weightLb",
-         "newsUpdatedAt"=EXCLUDED."newsUpdatedAt","jerseyNumber"=EXCLUDED."jerseyNumber","updatedAt"=now()`,
+         "newsUpdatedAt"=EXCLUDED."newsUpdatedAt","jerseyNumber"=EXCLUDED."jerseyNumber",
+         "sleeperGsisId"=EXCLUDED."sleeperGsisId","espnId"=EXCLUDED."espnId","yahooId"=EXCLUDED."yahooId","updatedAt"=now()`,
       ...params,
     );
   }

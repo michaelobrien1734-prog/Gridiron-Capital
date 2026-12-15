@@ -5,7 +5,7 @@ import { teamInfo, teamLogoUrl } from "@/lib/teams";
 
 export interface PlayerHeroProps {
   sleeperId: string;
-  nbaId: number | null;
+  gsisId: string | null;
   firstName: string;
   lastName: string;
   fullName: string;
@@ -31,9 +31,9 @@ export function PlayerHero(p: PlayerHeroProps) {
   const t = teamInfo(p.team);
   const logo = teamLogoUrl(p.team);
   const color = t?.color ?? "#3f3f46";
-  const headshot = p.nbaId
-    ? `https://cdn.nba.com/headshots/nba/latest/1040x760/${p.nbaId}.png`
-    : `https://sleepercdn.com/content/nba/players/${p.sleeperId}.jpg`;
+  const headshot = p.gsisId
+    ? `https://sleepercdn.com/content/nfl/players/${p.sleeperId}.jpg`
+    : `https://sleepercdn.com/content/nfl/players/${p.sleeperId}.jpg`;
   const positions = [p.primaryPosition, ...p.positions.filter((x) => x !== p.primaryPosition)].filter(Boolean).join("/");
   const first = p.firstName || p.fullName.split(" ")[0];
   const last = p.lastName || p.fullName.split(" ").slice(1).join(" ");
@@ -81,7 +81,7 @@ export function PlayerHero(p: PlayerHeroProps) {
               alt={p.fullName}
               className="absolute -bottom-6 left-1/2 h-[104%] max-w-none -translate-x-1/2 object-contain object-bottom drop-shadow-[0_10px_18px_rgba(0,0,0,0.5)]"
               style={{
-                // Soften the hard crop lines at the shoulders and bottom of NBA headshots.
+                // Soften the hard crop lines at the shoulders and bottom of headshots.
                 maskImage: "linear-gradient(to right, transparent 0%, black 14%, black 86%, transparent 100%)",
                 WebkitMaskImage: "linear-gradient(to right, transparent 0%, black 14%, black 86%, transparent 100%)",
               }}

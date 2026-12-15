@@ -1,11 +1,12 @@
 /**
  * Injury impact math. Pure functions.
  *
- * Observed effect: for an injured player X on team T, compare each teammate's minutes and fantasy
+ * Observed effect: for an injured player X on team T, compare each teammate's snap share ("min" here:
+ * percent of offensive snaps) and fantasy
  * points in T's games WITHOUT X against games WITH X (this season). Only an observation — small
  * samples are labeled, and nothing here is presented as injury news.
  * Projected effect (when there are too few games without X): Sleeper's depth chart — the next man up
- * at X's depth-chart position absorbs most of X's minutes.
+ * at X's depth-chart position absorbs most of X's snaps.
  */
 
 export interface TeamGameLine {
@@ -79,9 +80,9 @@ export interface DepthEntry {
 
 /**
  * Projected beneficiaries from the depth chart: the next players at the injured player's depth-chart
- * position, with a share of his minutes (first in line gets the most).
+ * position, with a share of his snaps (first in line gets the most).
  */
-export function depthChartBeneficiaries(injured: DepthEntry & { mpg: number }, roster: DepthEntry[], shares = [0.6, 0.25, 0.15]) {
+export function depthChartBeneficiaries(injured: DepthEntry & { mpg: number }, roster: DepthEntry[], shares = [0.7, 0.2, 0.1]) {
   if (!injured.depthPosition) return [];
   return roster
     .filter((r) => r.playerId !== injured.playerId && r.depthPosition === injured.depthPosition && r.depthOrder != null)
@@ -94,7 +95,7 @@ export function depthChartBeneficiaries(injured: DepthEntry & { mpg: number }, r
 /** Severity used for sorting / display. */
 export function severity(status: string | null): number {
   const s = (status ?? "").toLowerCase();
-  if (s === "out" || s === "ir" || s === "sus") return 3;
+  if (s === "out" || s === "ir" || s === "pup" || s === "nfi" || s === "sus") return 3;
   if (s === "doubtful") return 2;
   if (s === "questionable" || s === "dtd" || s === "gtd") return 1;
   return 0;

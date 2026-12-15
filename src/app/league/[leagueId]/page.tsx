@@ -21,10 +21,10 @@ export default async function LeaguePage({ params }: PageProps<"/league/[leagueI
     <div className="space-y-6">
       <PageHero eyebrow="League HQ" title={league.name} glyph={GLYPHS.league} aside={
         <div className="flex flex-wrap items-center gap-2">
-          <Link href={`/trade?league=${league.id}`} className="rounded-md bg-orange-500 px-3 py-1.5 text-sm font-medium text-zinc-950 hover:bg-orange-400">
+          <Link href={`/trade?league=${league.id}`} className="rounded-md bg-brand-500 px-3 py-1.5 text-sm font-medium text-zinc-950 hover:bg-brand-400">
             Trade calculator
           </Link>
-          <Link href={`/simulator?league=${league.id}`} className="rounded-md border border-zinc-700 px-3 py-1.5 text-sm hover:border-orange-400">
+          <Link href={`/simulator?league=${league.id}`} className="rounded-md border border-zinc-700 px-3 py-1.5 text-sm hover:border-brand-400">
             Title odds
           </Link>
           <RefreshButton leagueId={league.id} />

@@ -39,7 +39,7 @@ export function WatchButton({ id, name }: { id: string; name: string }) {
 
 export interface StockRow {
   sleeperId: string;
-  nbaId: number | null;
+  gsisId: string | null;
   name: string;
   team: string | null;
   position: string | null;
@@ -89,8 +89,8 @@ export function WatchlistView({ stocks, leagueQuery }: { stocks: StockRow[]; lea
       {rows.map((s) => (
         <li key={s.sleeperId} className="flex items-center gap-3 px-3 py-2 text-sm">
           <WatchButton id={s.sleeperId} name={s.name} />
-          <PlayerAvatar sleeperId={s.sleeperId} nbaId={s.nbaId} name={s.name} team={s.team} size={28} />
-          <Link href={`/player/${s.sleeperId}${leagueQuery}`} className="min-w-0 flex-1 truncate font-medium hover:text-orange-400">{s.name}</Link>
+          <PlayerAvatar sleeperId={s.sleeperId} gsisId={s.gsisId} name={s.name} team={s.team} size={28} />
+          <Link href={`/player/${s.sleeperId}${leagueQuery}`} className="min-w-0 flex-1 truncate font-medium hover:text-brand-400">{s.name}</Link>
           <Sparkline data={s.spark} />
           <span className="w-12 text-right font-mono font-semibold">{s.price.toFixed(1)}</span>
           <span className="w-14 text-right font-mono text-xs"><ChangeText abs={s.change7?.abs} /></span>

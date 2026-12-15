@@ -1,11 +1,13 @@
-# Daily refresh for the public site: new NBA stats → recompute player values → refresh imported leagues' values.
+# Daily refresh for the public site: new NFL stats (nflverse) → recompute player values → refresh imported leagues' values.
 # Needs one GitHub secret: DATABASE_URL (the hosted database's connection string).
 name: Daily update
 
-# The daily schedule is off: stats.nba.com blocks GitHub's servers, so every scheduled run failed.
-# The daily update now runs from a Windows scheduled task on the owner's PC (scripts/daily-local.ps1).
+# nflverse data is hosted on GitHub, so this can run on GitHub's servers. 11:00 UTC = early morning US time,
+# after Monday/Thursday night games are in the box scores.
 on:
-  workflow_dispatch: # "Run workflow" button, kept for manual tries
+  schedule:
+    - cron: "0 11 * * *"
+  workflow_dispatch: # "Run workflow" button
 
 jobs:
   update:

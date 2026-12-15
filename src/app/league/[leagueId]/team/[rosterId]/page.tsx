@@ -32,7 +32,7 @@ export default async function TeamPage({ params }: PageProps<"/league/[leagueId]
   return (
     <div className="space-y-6">
       <div>
-        <Link href={`/league/${league.id}`} className="text-sm text-zinc-400 hover:text-orange-400">← {league.name}</Link>
+        <Link href={`/league/${league.id}`} className="text-sm text-zinc-400 hover:text-brand-400">← {league.name}</Link>
         <h1 className="mt-1 text-2xl font-bold">{team.teamName}</h1>
         <p className="text-sm text-zinc-400">
           {team.ownerName} · {team.record} · <OutlookBadge label={o.label} /> · value-weighted age {o.avgAge ?? "—"}
@@ -74,7 +74,7 @@ export default async function TeamPage({ params }: PageProps<"/league/[leagueId]
                     <span className="inline-block w-10 text-xs text-zinc-500">{l.slot}</span>
                     {l.sleeperId ? (
                       <>
-                        <PlayerAvatar sleeperId={l.sleeperId} nbaId={byId.get(l.sleeperId)?.nbaId} name={byId.get(l.sleeperId)?.name ?? ""} team={byId.get(l.sleeperId)?.team} size={22} />
+                        <PlayerAvatar sleeperId={l.sleeperId} gsisId={byId.get(l.sleeperId)?.gsisId} name={byId.get(l.sleeperId)?.name ?? ""} team={byId.get(l.sleeperId)?.team} size={22} />
                         {byId.get(l.sleeperId)?.name}
                       </>
                     ) : (

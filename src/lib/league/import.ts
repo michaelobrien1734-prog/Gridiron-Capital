@@ -41,8 +41,8 @@ export interface ImportResult {
  */
 export async function importLeague(leagueId: string): Promise<ImportResult> {
   const league = await sleeper.league(leagueId);
-  if (league.sport && league.sport !== "nba") {
-    throw new Error(`League ${leagueId} is a ${league.sport} league, not NBA.`);
+  if (league.sport && league.sport !== "nfl") {
+    throw new Error(`League ${leagueId} is a ${league.sport} league, not NFL.`);
   }
 
   const [rosters, users, tradedPicks, drafts] = await Promise.all([
