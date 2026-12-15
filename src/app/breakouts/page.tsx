@@ -69,27 +69,27 @@ export default async function BreakoutsPage({ searchParams }: PageProps<"/breako
           const fpgDelta = r.recent.fpg - r.baseline.fpg;
           const scoreColor = r.score >= 60 ? "#22c55e" : r.score >= 35 ? "#f97316" : "#a1a1aa";
           return (
-            <li key={r.sleeperId} className="fcf-card flex flex-col p-5">
-              <div className="flex items-center gap-4">
-                <span className="w-6 text-center font-mono text-lg text-zinc-500">{i + 1}</span>
-                <PlayerAvatar sleeperId={r.sleeperId} name={r.name} team={r.team} size={64} />
+            <li key={r.sleeperId} className="fcf-card flex flex-col p-4 sm:p-5">
+              <div className="flex items-center gap-3 sm:gap-4">
+                <span className="w-5 shrink-0 text-center font-mono text-base text-zinc-500 sm:w-6 sm:text-lg">{i + 1}</span>
+                <span className="shrink-0"><PlayerAvatar sleeperId={r.sleeperId} name={r.name} team={r.team} size={52} /></span>
                 <div className="min-w-0 flex-1">
-                  <Link href={`/player/${r.sleeperId}${leagueId ? `?league=${leagueId}` : ""}`} className="block truncate text-xl font-bold hover:text-brand-400">{r.name}</Link>
-                  <div className="mt-1 flex flex-wrap items-center gap-2 text-base text-zinc-300">
+                  <Link href={`/player/${r.sleeperId}${leagueId ? `?league=${leagueId}` : ""}`} className="block truncate text-lg font-bold hover:text-brand-400 sm:text-xl">{r.name}</Link>
+                  <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-zinc-300 sm:text-base">
                     <span>{r.position}</span>
                     <TeamLogo team={r.team} size={18} />
                     <span className="text-zinc-400">· age {r.age ?? "?"}</span>
                   </div>
                   {r.rosteredBy !== undefined && (
                     r.rosteredBy
-                      ? <div className="mt-1 text-sm text-zinc-400">On {r.rosteredBy}</div>
+                      ? <div className="mt-1 truncate text-xs text-zinc-400 sm:text-sm">On {r.rosteredBy}</div>
                       : <span className="mt-1 inline-block rounded-md bg-emerald-500/15 px-2 py-0.5 text-sm font-semibold text-emerald-300">On waivers</span>
                   )}
                 </div>
-                <div className="flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded-full ring-4" style={{ ["--tw-ring-color" as string]: scoreColor, boxShadow: `0 0 18px ${scoreColor}55` }}
+                <div className="flex h-14 w-14 shrink-0 flex-col sm:h-16 sm:w-16 items-center justify-center rounded-full ring-4" style={{ ["--tw-ring-color" as string]: scoreColor, boxShadow: `0 0 18px ${scoreColor}55` }}
                   title="Breakout score, 0–100">
-                  <span className="text-2xl font-black leading-none" style={{ color: scoreColor }}>{r.score}</span>
-                  <span className="text-[0.7rem] uppercase tracking-wider text-zinc-400">score</span>
+                  <span className="text-xl font-black leading-none sm:text-2xl" style={{ color: scoreColor }}>{r.score}</span>
+                  <span className="text-[0.6rem] uppercase tracking-wider text-zinc-400 sm:text-[0.7rem]">score</span>
                 </div>
               </div>
 

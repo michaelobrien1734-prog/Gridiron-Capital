@@ -247,3 +247,21 @@ main > * { animation: fcf-rise 0.45s ease-out both; }
 
 /* Checkboxes in the brand color. */
 .fcf-check { width: 1.1rem; height: 1.1rem; accent-color: #69be28; cursor: pointer; }
+
+/* ---------- Scrollbars ---------- */
+/* Thin dark scrollbars instead of the bright default ones (wide tables on phones). */
+* { scrollbar-width: thin; scrollbar-color: rgba(134, 204, 69, 0.35) transparent; }
+::-webkit-scrollbar { width: 8px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(134, 204, 69, 0.35); border-radius: 999px; }
+
+/* ---------- Phones ---------- */
+@media (max-width: 639px) {
+  /* Pill rows scroll sideways instead of wrapping into ragged lines. */
+  .fcf-pills { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .fcf-pills::-webkit-scrollbar { display: none; }
+  .fcf-pills > * { flex-shrink: 0; }
+  .fcf-field { min-width: 0; width: 100%; }
+  .fcf-toolbar { padding: 0.9rem; gap: 0.85rem; }
+  .fcf-toolbar .fcf-btn { width: 100%; }
+}

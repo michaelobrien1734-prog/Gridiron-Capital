@@ -174,7 +174,7 @@ function Group({ label, children }: { label: string; children: React.ReactNode }
   return (
     <div className="flex flex-wrap items-center gap-2">
       <span className="text-xs font-semibold uppercase tracking-[0.2em] text-zinc-500">{label}</span>
-      <div className="flex flex-wrap gap-1 rounded-full bg-black/30 p-1 ring-1 ring-white/5">{children}</div>
+      <div className="fcf-pills flex max-w-full flex-wrap gap-1 rounded-full bg-black/30 p-1 ring-1 ring-white/5">{children}</div>
     </div>
   );
 }
@@ -202,15 +202,15 @@ function Row({ p, idx, rank, overall, value, maxValue, tierHeader, query }: {
         </tr>
       )}
       <tr className={`border-t border-white/5 ${idx % 2 ? "bg-white/[0.015]" : ""}`}>
-        <td className="px-2 py-3 font-mono text-zinc-400 sm:px-3">
+        <td className="py-3 pl-2 pr-1 font-mono text-zinc-400 sm:px-3">
           {rank <= 3 ? <span className={`fcf-medal fcf-medal-${rank}`}>{rank}</span> : <span className="inline-block w-7 text-center">{rank}</span>}
           {rank !== overall && <span className="ml-1 text-xs text-zinc-600">({overall})</span>}
         </td>
         <td className="px-2 py-3 sm:px-3">
-          <span className="inline-flex items-center gap-3 align-middle sm:gap-4">
+          <span className="inline-flex items-center gap-2.5 align-middle sm:gap-4">
             <PlayerAvatar sleeperId={p.sleeperId} gsisId={p.gsisId} name={p.name} team={p.team} size={52} />
             <span>
-              <Link href={`/player/${p.sleeperId}${query}`} className="text-[1.08rem] font-bold leading-tight text-zinc-50 hover:text-brand-400 sm:text-lg">
+              <Link href={`/player/${p.sleeperId}${query}`} className="text-base font-bold leading-tight text-zinc-50 hover:text-brand-400 sm:text-lg">
                 {p.name}
               </Link>
               {p.isRookie && <>{" "}<span className="ml-1 inline-block rounded bg-sky-500/15 px-1 text-xs font-semibold text-sky-300 ring-1 ring-sky-500/30">ROOKIE</span></>}

@@ -145,7 +145,7 @@ export function PowerRankings({ leagueId, teams }: { leagueId: string; teams: Le
                       aria-expanded={isOpen}
                       aria-controls={`roster-${t.rosterId}`}
                       onClick={(e) => { e.stopPropagation(); setOpen(isOpen ? null : t.rosterId); }}
-                      className="group flex w-full min-w-[190px] sm:min-w-[240px] items-center gap-3 text-left"
+                      className="group flex w-full min-w-[170px] sm:min-w-[240px] items-center gap-2.5 text-left"
                     >
                       <span className="w-4 text-center font-mono text-xs text-zinc-500">{t.outlook.ranks.overall}</span>
                       {t.avatar ? (
@@ -157,10 +157,10 @@ export function PowerRankings({ leagueId, teams }: { leagueId: string; teams: Le
                         </span>
                       )}
                       <span className="min-w-0">
-                        <span className="block max-w-[180px] truncate text-[15px] font-semibold leading-tight text-zinc-100 group-hover:text-brand-400">
+                        <span className="block max-w-[110px] truncate text-[15px] sm:max-w-[180px] font-semibold leading-tight text-zinc-100 group-hover:text-brand-400">
                           {t.teamName}
                         </span>
-                        <span className="block text-xs text-zinc-500">
+                        <span className="block max-w-[110px] truncate text-xs text-zinc-500 sm:max-w-[180px]">
                           {t.record} · @{t.ownerName}
                         </span>
                       </span>
@@ -169,7 +169,7 @@ export function PowerRankings({ leagueId, teams }: { leagueId: string; teams: Le
                       </svg>
                     </button>
                   </td>
-                  <td className="px-3 py-1.5"><OutlookBadge label={t.outlook.label} /></td>
+                  <td className="whitespace-nowrap px-3 py-1.5"><OutlookBadge label={t.outlook.label} /></td>
                   {COLS.map((c) => {
                     const rank = t.outlook.ranks[c.key];
                     return (
@@ -178,7 +178,7 @@ export function PowerRankings({ leagueId, teams }: { leagueId: string; teams: Le
                       </td>
                     );
                   })}
-                  <td className="px-3 py-1.5 text-right font-mono tabular-nums">
+                  <td className="whitespace-nowrap px-3 py-1.5 text-right font-mono tabular-nums">
                     {t.totalValue.toLocaleString()}
                     <div className="text-xs text-zinc-500">{t.playerValue.toLocaleString()} + {t.pickValue.toLocaleString()} picks</div>
                   </td>
@@ -196,7 +196,7 @@ export function PowerRankings({ leagueId, teams }: { leagueId: string; teams: Le
         </tbody>
       </table>
       <p className="border-t border-zinc-800 px-3 py-2 text-xs text-zinc-500">
-        Click a team to see its roster by position. Numbers are ranks (1 = best of {n}); green = strong, red = weak. Hover a cell for the value.
+        Tap a team to see its roster by position. On a phone, swipe the table sideways for every category. Numbers are ranks (1 = best of {n}); green = strong, red = weak. Hover a cell for the value.
       </p>
     </div>
   );

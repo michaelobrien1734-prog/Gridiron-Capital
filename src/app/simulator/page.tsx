@@ -64,7 +64,7 @@ export default async function SimulatorPage({ searchParams }: PageProps<"/simula
           {new Date(sim.generatedAt).toLocaleString("en-US", { timeZone: "America/New_York", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })} ET.
         </p>
         {leagues.length > 1 && (
-          <div className="flex flex-wrap gap-1 rounded-full bg-black/30 p-1 text-sm ring-1 ring-white/5">
+          <div className="fcf-pills flex max-w-full flex-wrap gap-1 rounded-full bg-black/30 p-1 text-sm ring-1 ring-white/5">
             {leagues.map((l) => (
               <Link key={l.id} href={`/simulator?league=${l.id}`} className={`rounded-full px-3 py-1 font-medium transition ${l.id === leagueId ? "bg-brand-500 text-zinc-950" : "text-zinc-300 hover:bg-white/10"}`}>{l.name}</Link>
             ))}
@@ -114,35 +114,35 @@ export default async function SimulatorPage({ searchParams }: PageProps<"/simula
             <thead className="bg-zinc-900 text-xs uppercase tracking-wide text-zinc-400">
               <tr>
                 <th className="px-3 py-2 text-left">Team</th>
-                <th className="px-2 py-2 text-center">Record</th>
-                <th className="px-2 py-2 text-right" title="Expected final regular-season wins">Proj. W</th>
-                <th className="px-2 py-2 text-right" title="Expected regular-season finish">Finish</th>
+                <th className="hidden px-2 py-2 text-center sm:table-cell">Record</th>
+                <th className="hidden sm:table-cell px-2 py-2 text-right" title="Expected final regular-season wins">Proj. W</th>
+                <th className="hidden sm:table-cell px-2 py-2 text-right" title="Expected regular-season finish">Finish</th>
                 <th className="px-2 py-2 text-right">Playoffs</th>
-                <th className="px-2 py-2 text-right">Bye</th>
-                <th className="px-2 py-2 text-right">Finals</th>
+                <th className="hidden sm:table-cell px-2 py-2 text-right">Bye</th>
+                <th className="hidden sm:table-cell px-2 py-2 text-right">Finals</th>
                 <th className="px-2 py-2 text-right">Title</th>
               </tr>
             </thead>
             <tbody>
               {teams.map((t) => (
                 <tr key={t.rosterId} className="border-t border-white/5">
-                  <td className="px-3 py-2.5">
+                  <td className="py-2.5 pl-3 pr-1 sm:px-3">
                     <span className="flex items-center gap-3">
-                      <FantasyTeamLogo src={t.avatar} name={t.name} size={36} />
+                      <span className="shrink-0"><FantasyTeamLogo src={t.avatar} name={t.name} size={36} /></span>
                       <span className="min-w-0">
-                        <Link href={`/league/${leagueId}/team/${t.rosterId}`} className="block max-w-[11rem] truncate font-semibold text-zinc-100 hover:text-brand-400">{t.name}</Link>
-                        {t.owner && <span className="block text-xs text-zinc-500">@{t.owner}</span>}
+                        <Link href={`/league/${leagueId}/team/${t.rosterId}`} className="block max-w-[7.5rem] truncate font-semibold sm:max-w-[11rem] text-zinc-100 hover:text-brand-400">{t.name}</Link>
+                        <span className="block truncate text-xs text-zinc-500"><span className="sm:hidden">{t.record}{t.owner ? " · " : ""}</span>{t.owner ? `@${t.owner}` : ""}</span>
                       </span>
                     </span>
                   </td>
-                  <td className="px-2 py-2.5 text-center font-mono text-sm text-zinc-300">{t.record}</td>
-                  <td className="px-2 py-2.5 text-right font-mono">{t.expectedWins.toFixed(1)}</td>
-                  <td className="px-2 py-2.5 text-right font-mono">{t.expectedRank.toFixed(1)}</td>
+                  <td className="hidden px-2 py-2.5 text-center font-mono text-sm text-zinc-300 sm:table-cell">{t.record}</td>
+                  <td className="hidden sm:table-cell px-2 py-2.5 text-right font-mono">{t.expectedWins.toFixed(1)}</td>
+                  <td className="hidden sm:table-cell px-2 py-2.5 text-right font-mono">{t.expectedRank.toFixed(1)}</td>
                   <td className="px-2 py-2.5 text-right font-mono">{pct(t.playoff, 0)}</td>
-                  <td className="px-2 py-2.5 text-right font-mono">{pct(t.bye, 0)}</td>
-                  <td className="px-2 py-2.5 text-right font-mono">{pct(t.finals, 0)}</td>
-                  <td className="px-3 py-2.5 text-right" title={`±${(t.champErr * 100).toFixed(1)} pts simulation error`}>
-                    <span className="rounded-md bg-brand-500/15 px-2 py-0.5 font-mono font-bold text-brand-300">{pct(t.champ)}</span>
+                  <td className="hidden sm:table-cell px-2 py-2.5 text-right font-mono">{pct(t.bye, 0)}</td>
+                  <td className="hidden sm:table-cell px-2 py-2.5 text-right font-mono">{pct(t.finals, 0)}</td>
+                  <td className="py-2.5 pl-1 pr-2 text-right sm:px-3" title={`±${(t.champErr * 100).toFixed(1)} pts simulation error`}>
+                    <span className="rounded-md bg-brand-500/15 px-1.5 py-0.5 font-mono font-bold text-brand-300 sm:px-2">{pct(t.champ)}</span>
                   </td>
                 </tr>
               ))}

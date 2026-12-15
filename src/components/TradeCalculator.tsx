@@ -107,7 +107,7 @@ export function TradeCalculator({ cfg, leagues, leagueId }: { cfg: ModelConfig; 
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center gap-x-6 gap-y-2 fcf-card p-2">
-        <div className="flex flex-wrap gap-1">
+        <div className="fcf-pills flex max-w-full flex-wrap gap-1">
           {MODES.map((m) => (
             <button key={m.key} onClick={() => setMode(m.key)} title={m.hint}
               className={`rounded-md px-3 py-1 text-sm ${mode === m.key ? "bg-brand-500 font-medium text-zinc-950" : "text-zinc-300 hover:bg-zinc-800"}`}>
@@ -115,7 +115,7 @@ export function TradeCalculator({ cfg, leagues, leagueId }: { cfg: ModelConfig; 
             </button>
           ))}
         </div>
-        <div className="flex flex-wrap gap-1 text-sm">
+        <div className="fcf-pills flex max-w-full flex-wrap gap-1 text-sm">
           <Link href="/trade" className={`rounded-md px-3 py-1 ${!leagueId ? "bg-zinc-700" : "text-zinc-300 hover:bg-zinc-800"}`}>Any players</Link>
           {leagues.map((l) => (
             <Link key={l.id} href={`/trade?league=${l.id}`} className={`rounded-md px-3 py-1 ${leagueId === l.id ? "bg-zinc-700" : "text-zinc-300 hover:bg-zinc-800"}`}>

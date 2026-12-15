@@ -119,7 +119,8 @@ export default async function SchedulePage({ searchParams }: PageProps<"/schedul
                   <span className="font-semibold">{t.name}</span>
                   <span className="text-sm text-zinc-400">Projected <span className="text-xl font-semibold tabular-nums text-zinc-100">{t.projected.toFixed(1)}</span></span>
                 </div>
-                <table className="w-full text-sm">
+                <table className="w-full table-fixed text-sm">
+                  <colgroup><col /><col className="w-[5.5rem]" /><col className="w-[4.25rem]" /></colgroup>
                   <thead className="bg-zinc-900 text-xs text-zinc-400">
                     <tr><th className="px-3 py-1.5 text-left">Player</th><th className="px-2 text-left">Matchup</th><th className="px-3 text-right">Proj.</th></tr>
                   </thead>
@@ -127,11 +128,11 @@ export default async function SchedulePage({ searchParams }: PageProps<"/schedul
                     {t.rows.filter((r) => r.pts > 0 || r.starting || r.opponent === "BYE").slice(0, 16).map((r) => (
                       <tr key={r.sleeperId} className={`border-t border-zinc-800/70 ${r.starting ? "" : "text-zinc-500"}`}>
                         <td className="px-3 py-1.5">
-                          <span className="flex items-center gap-2">
-                            <span className={`fcf-pos fcf-pos-${r.position} !min-w-[1.9rem] !text-[11px]`}>{r.position}</span>
-                            <PlayerAvatar sleeperId={r.sleeperId} name={r.name} team={r.team} size={22} />
-                            <Link href={`/player/${r.sleeperId}?league=${leagueId}`} className="truncate hover:text-brand-400">{r.name}</Link>
-                            {r.injuryStatus && <span className="text-xs text-red-400">{r.injuryStatus}</span>}
+                          <span className="flex min-w-0 items-center gap-2">
+                            <span className={`fcf-pos fcf-pos-${r.position} !min-w-[1.9rem] shrink-0 !text-[11px]`}>{r.position}</span>
+                            <span className="hidden shrink-0 sm:inline-flex"><PlayerAvatar sleeperId={r.sleeperId} name={r.name} team={r.team} size={22} /></span>
+                            <Link href={`/player/${r.sleeperId}?league=${leagueId}`} className="min-w-0 truncate hover:text-brand-400">{r.name}</Link>
+                            {r.injuryStatus && <span className="shrink-0 text-xs text-red-400">{r.injuryStatus}</span>}
                           </span>
                         </td>
                         <td className="px-2"><GradeChip grade={r.grade} label={r.opponent} /></td>

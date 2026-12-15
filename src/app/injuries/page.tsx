@@ -74,34 +74,34 @@ export default async function InjuriesPage({ searchParams }: PageProps<"/injurie
           {significant.map((r) => (
             <li key={r.sleeperId} className="fcf-card p-5 sm:p-6">
               {/* Player + status */}
-              <div className="flex flex-wrap items-center gap-4">
-                <PlayerAvatar sleeperId={r.sleeperId} gsisId={r.gsisId} name={r.name} team={r.team} size={72} />
-                <div className="min-w-0 flex-1">
-                  <Link href={`/player/${r.sleeperId}${leagueId ? `?league=${leagueId}` : ""}`} className="text-2xl font-bold leading-tight hover:text-brand-400">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+                <span className="shrink-0"><PlayerAvatar sleeperId={r.sleeperId} gsisId={r.gsisId} name={r.name} team={r.team} size={60} /></span>
+                <div className="min-w-[10rem] flex-1">
+                  <Link href={`/player/${r.sleeperId}${leagueId ? `?league=${leagueId}` : ""}`} className="text-xl font-bold leading-tight hover:text-brand-400 sm:text-2xl">
                     {r.name}
                   </Link>
-                  <div className="mt-1 flex flex-wrap items-center gap-3 text-base text-zinc-300">
+                  <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-zinc-300 sm:text-base">
                     <span>{r.position}</span>
                     <TeamLogo team={r.team} size={20} />
                     <Avail rosteredBy={r.rosteredBy} />
                   </div>
                 </div>
-                <div className="text-right">
+                <div className="flex w-full items-center gap-3 sm:block sm:w-auto sm:text-right">
                   <span className={`inline-block rounded-lg px-3 py-1 text-base font-bold ${STATUS_STYLE[r.status] ?? "bg-zinc-700"}`}>{r.status}</span>
-                  <div className="mt-1 text-base text-zinc-200">{[r.bodyPart, r.notes].filter(Boolean).join(" · ") || "No details yet"}</div>
+                  <div className="text-sm text-zinc-200 sm:mt-1 sm:text-base">{[r.bodyPart, r.notes].filter(Boolean).join(" · ") || "No details yet"}</div>
                 </div>
               </div>
 
               {/* Quick stats */}
-              <div className="mt-5 grid grid-cols-3 gap-3">
+              <div className="mt-5 grid grid-cols-3 gap-2 sm:gap-3">
                 {[
                   ["Snap %", `${Math.round(r.mpg)}%`],
                   ["Fantasy pts / game", String(r.fpg)],
                   ["Games missed", String(r.gamesWithout)],
                 ].map(([label, value]) => (
-                  <div key={label} className="rounded-xl bg-black/30 p-3 text-center ring-1 ring-white/5">
-                    <div className="text-2xl font-bold text-zinc-50">{value}</div>
-                    <div className="text-sm text-zinc-400">{label}</div>
+                  <div key={label} className="rounded-xl bg-black/30 px-2 py-3 text-center ring-1 ring-white/5">
+                    <div className="text-xl font-bold text-zinc-50 sm:text-2xl">{value}</div>
+                    <div className="text-xs leading-tight text-zinc-400 sm:text-sm">{label}</div>
                   </div>
                 ))}
               </div>
@@ -115,28 +115,28 @@ export default async function InjuriesPage({ searchParams }: PageProps<"/injurie
                 {r.observed.length > 0 || r.projected.length > 0 ? (
                   <ul className="divide-y divide-white/5 overflow-hidden rounded-xl ring-1 ring-white/5">
                     {r.observed.map((o) => (
-                      <li key={o.sleeperId} className="flex flex-wrap items-center gap-3 bg-white/[0.02] px-4 py-3">
-                        <PlayerAvatar sleeperId={o.sleeperId} gsisId={o.gsisId} name={o.name} team={r.team} size={36} />
+                      <li key={o.sleeperId} className="flex items-center gap-3 bg-white/[0.02] px-3 py-3 sm:px-4">
+                        <span className="shrink-0"><PlayerAvatar sleeperId={o.sleeperId} gsisId={o.gsisId} name={o.name} team={r.team} size={36} /></span>
                         <div className="min-w-0 flex-1">
-                          <Link href={`/player/${o.sleeperId}${leagueId ? `?league=${leagueId}` : ""}`} className="text-base font-semibold hover:text-brand-400">{o.name}</Link>
-                          <div className="text-sm text-zinc-400">
+                          <Link href={`/player/${o.sleeperId}${leagueId ? `?league=${leagueId}` : ""}`} className="block truncate text-base font-semibold hover:text-brand-400">{o.name}</Link>
+                          <div className="text-xs text-zinc-400 sm:text-sm">
                             {o.mpgWith.toFixed(0)}% → {o.mpgWithout.toFixed(0)}% of snaps without him <Avail rosteredBy={o.rosteredBy} />
                           </div>
                         </div>
-                        <span className="rounded-lg bg-emerald-500/15 px-3 py-1 text-lg font-bold text-emerald-300">+{o.fpgDelta.toFixed(1)} FP/G</span>
+                        <span className="shrink-0 whitespace-nowrap rounded-lg bg-emerald-500/15 px-2 py-1 text-sm font-bold text-emerald-300 sm:px-3 sm:text-lg">+{o.fpgDelta.toFixed(1)} FP/G</span>
                       </li>
                     ))}
                     {r.projected.map((o) => (
-                      <li key={o.sleeperId} className="flex flex-wrap items-center gap-3 bg-white/[0.02] px-4 py-3">
-                        <PlayerAvatar sleeperId={o.sleeperId} gsisId={o.gsisId} name={o.name} team={r.team} size={36} />
+                      <li key={o.sleeperId} className="flex items-center gap-3 bg-white/[0.02] px-3 py-3 sm:px-4">
+                        <span className="shrink-0"><PlayerAvatar sleeperId={o.sleeperId} gsisId={o.gsisId} name={o.name} team={r.team} size={36} /></span>
                         <div className="min-w-0 flex-1">
-                          <Link href={`/player/${o.sleeperId}${leagueId ? `?league=${leagueId}` : ""}`} className="text-base font-semibold hover:text-brand-400">{o.name}</Link>
-                          <div className="text-sm text-zinc-400">
+                          <Link href={`/player/${o.sleeperId}${leagueId ? `?league=${leagueId}` : ""}`} className="block truncate text-base font-semibold hover:text-brand-400">{o.name}</Link>
+                          <div className="text-xs text-zinc-400 sm:text-sm">
                             Next on the depth chart <Avail rosteredBy={o.rosteredBy} />
                             {o.injuryStatus && <span className="ml-1 font-semibold text-red-400">{o.injuryStatus}</span>}
                           </div>
                         </div>
-                        <span className="rounded-lg bg-sky-500/15 px-3 py-1 text-lg font-bold text-sky-300">+{Math.round(o.projectedExtraMinutes)}% snaps</span>
+                        <span className="shrink-0 whitespace-nowrap rounded-lg bg-sky-500/15 px-2 py-1 text-sm font-bold text-sky-300 sm:px-3 sm:text-lg">+{Math.round(o.projectedExtraMinutes)}%<span className="hidden sm:inline"> snaps</span></span>
                       </li>
                     ))}
                   </ul>

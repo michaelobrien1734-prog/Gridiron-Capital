@@ -30,20 +30,20 @@ function StockLine({ s, q, window, tone }: { s: Stock; q: string; window: 7 | 30
   const toneText = tone === "up" ? "text-emerald-400" : tone === "down" ? "text-red-400" : "text-zinc-100";
   const chip = tone === "up" ? "bg-emerald-500/15 text-emerald-300" : tone === "down" ? "bg-red-500/15 text-red-300" : "bg-white/5";
   return (
-    <li className="flex items-center gap-3 px-4 py-3.5">
+    <li className="flex items-center gap-2.5 px-3 py-3 sm:gap-3 sm:px-4 sm:py-3.5">
       <WatchButton id={s.sleeperId} name={s.name} />
-      <PlayerAvatar sleeperId={s.sleeperId} gsisId={s.gsisId} name={s.name} team={s.team} size={48} />
+      <span className="shrink-0"><PlayerAvatar sleeperId={s.sleeperId} gsisId={s.gsisId} name={s.name} team={s.team} size={44} /></span>
       <div className="min-w-0 flex-1">
-        <Link href={`/player/${s.sleeperId}${q}`} className={`block truncate text-lg font-bold hover:underline ${toneText}`}>{s.name}</Link>
+        <Link href={`/player/${s.sleeperId}${q}`} className={`block truncate text-base font-bold hover:underline sm:text-lg ${toneText}`}>{s.name}</Link>
         <span className="mt-0.5 flex flex-wrap items-center gap-2 text-sm text-zinc-400">
           <span>{s.position}</span>
           <TeamLogo team={s.team} size={16} />
           <span>· age {s.age ?? "?"}</span>
         </span>
-        {s.drivers[0] && <span className="mt-0.5 block text-sm text-zinc-400">{s.drivers[0].text}</span>}
+        {s.drivers[0] && <span className="mt-0.5 line-clamp-2 text-xs text-zinc-400 sm:text-sm">{s.drivers[0].text}</span>}
       </div>
-      <Sparkline data={s.spark} tone={tone} />
-      <div className="w-20 text-right">
+      <span className="hidden shrink-0 sm:block"><Sparkline data={s.spark} tone={tone} /></span>
+      <div className="w-16 shrink-0 text-right sm:w-20">
         <div className="font-mono text-lg font-bold text-zinc-50">{s.price.toFixed(1)}</div>
         <span className={`inline-block rounded-md px-1.5 py-0.5 font-mono text-sm font-semibold ${chip}`}><ChangeText abs={ch?.abs} /></span>
       </div>
@@ -87,7 +87,7 @@ export default async function MarketPage({ searchParams }: PageProps<"/market">)
         </p>
       </PageHero>
 
-      <nav aria-label="Market sections" className="flex flex-wrap gap-1 border-b border-zinc-800 pb-2">
+      <nav aria-label="Market sections" className="fcf-pills flex flex-wrap gap-1 border-b border-zinc-800 pb-2">
         {TABS.map(([k, label]) => <Link key={k} href={href({ tab: k })} className={pill(tab === k)} aria-current={tab === k ? "page" : undefined}>{label}</Link>)}
       </nav>
       <div className="flex flex-wrap items-center gap-2 text-sm">
