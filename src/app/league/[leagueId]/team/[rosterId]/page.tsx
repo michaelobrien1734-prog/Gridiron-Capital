@@ -33,10 +33,13 @@ export default async function TeamPage({ params }: PageProps<"/league/[leagueId]
     <div className="space-y-6">
       <div>
         <Link href={`/league/${league.id}`} className="text-sm text-zinc-400 hover:text-brand-400">← {league.name}</Link>
-        <h1 className="mt-1 text-2xl font-bold">{team.teamName}</h1>
-        <p className="text-sm text-zinc-400">
-          {team.ownerName} · {team.record} · <OutlookBadge label={o.label} /> · value-weighted age {o.avgAge ?? "—"}
-        </p>
+        <h1 className="mt-1 text-2xl font-bold leading-tight sm:text-3xl">{team.teamName}</h1>
+        <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-zinc-400">
+          <span>@{team.ownerName}</span>
+          <span className="font-mono text-zinc-200">{team.record}</span>
+          <OutlookBadge label={o.label} />
+          <span>avg age {o.avgAge ?? "—"}</span>
+        </div>
       </div>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
@@ -47,10 +50,10 @@ export default async function TeamPage({ params }: PageProps<"/league/[leagueId]
           ["Picks", `#${o.ranks.picks}`, o.picks.toLocaleString()],
           ["Total value", team.totalValue.toLocaleString(), `${team.playerValue.toLocaleString()} players + ${team.pickValue.toLocaleString()} picks`],
         ].map(([label, big, sub]) => (
-          <div key={label} className="fcf-card p-3">
-            <div className="text-xs text-zinc-400">{label}</div>
-            <div className="text-xl font-semibold tabular-nums">{big}</div>
-            <div className="text-xs text-zinc-500">{sub}{label !== "Total value" ? ` · of ${n}` : ""}</div>
+          <div key={label} className={`fcf-card p-3 ${label === "Total value" ? "col-span-2 sm:col-span-1" : ""}`}>
+            <div className="fcf-label">{label}</div>
+            <div className="mt-1 text-xl font-bold tabular-nums">{big}</div>
+            <div className="text-xs leading-snug text-zinc-500">{sub}{label !== "Total value" ? ` · of ${n}` : ""}</div>
           </div>
         ))}
       </div>
@@ -58,7 +61,7 @@ export default async function TeamPage({ params }: PageProps<"/league/[leagueId]
       <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
         <section className="fcf-card p-4">
           <h2 className="fcf-h2 fcf-h2-sm">Roster (by dynasty value)</h2>
-          <ul className="divide-y divide-zinc-800/60">
+          <ul className="divide-y divide-white/5">
             {team.players.map((p) => (
               <PlayerRow key={p.sleeperId} p={p} leagueId={league.id} />
             ))}
@@ -67,21 +70,21 @@ export default async function TeamPage({ params }: PageProps<"/league/[leagueId]
         <div className="space-y-6">
           <section className="fcf-card p-4">
             <h2 className="fcf-h2 fcf-h2-sm">Best Year-1 lineup</h2>
-            <ul className="space-y-0.5 text-sm">
+            <ul className="divide-y divide-white/5 text-sm">
               {o.lineup.map((l, i) => (
-                <li key={i} className="flex items-center justify-between">
-                  <span className="flex items-center gap-2">
-                    <span className="inline-block w-10 text-xs text-zinc-500">{l.slot}</span>
+                <li key={i} className="flex items-center gap-3 py-2">
+                  <span className="w-12 shrink-0 text-[11px] font-semibold uppercase tracking-wide text-zinc-500">{l.slot === "SUPER_FLEX" ? "SFLEX" : l.slot}</span>
+                  <span className="flex min-w-0 flex-1 items-center gap-2">
                     {l.sleeperId ? (
                       <>
-                        <PlayerAvatar sleeperId={l.sleeperId} gsisId={byId.get(l.sleeperId)?.gsisId} name={byId.get(l.sleeperId)?.name ?? ""} team={byId.get(l.sleeperId)?.team} size={22} />
-                        {byId.get(l.sleeperId)?.name}
+                        <span className="shrink-0"><PlayerAvatar sleeperId={l.sleeperId} gsisId={byId.get(l.sleeperId)?.gsisId} name={byId.get(l.sleeperId)?.name ?? ""} team={byId.get(l.sleeperId)?.team} size={28} /></span>
+                        <span className="truncate font-medium">{byId.get(l.sleeperId)?.name}</span>
                       </>
                     ) : (
                       <span className="text-zinc-500">empty</span>
                     )}
                   </span>
-                  <span className="font-mono text-xs text-zinc-400">{l.fpg.toFixed(1)}</span>
+                  <span className="shrink-0 font-mono text-sm text-zinc-300">{l.fpg.toFixed(1)}</span>
                 </li>
               ))}
             </ul>
@@ -92,17 +95,17 @@ export default async function TeamPage({ params }: PageProps<"/league/[leagueId]
           </section>
           <section className="fcf-card p-4">
             <h2 className="fcf-h2 fcf-h2-sm">Draft picks</h2>
-            <ul className="space-y-1 text-sm">
+            <ul className="divide-y divide-white/5 text-sm">
               {team.picks.map((p) => (
-                <li key={`${p.season}-${p.round}-${p.originalRosterId}`} className="flex justify-between">
-                  <span>
-                    {p.label}
-                    <span className="text-xs text-zinc-500">
-                      {p.originalRosterId === team.rosterId ? " · own" : ` · via ${league.nameByRoster[p.originalRosterId]}`}
+                <li key={`${p.season}-${p.round}-${p.originalRosterId}`} className="flex items-center justify-between gap-3 py-2">
+                  <span className="min-w-0">
+                    <span className="block font-medium">{p.label}</span>
+                    <span className="block truncate text-xs text-zinc-500">
+                      {p.originalRosterId === team.rosterId ? "Own pick" : `Via ${league.nameByRoster[p.originalRosterId]}`}
                       {` · slotted by ${p.basis}`}
                     </span>
                   </span>
-                  <span className="font-mono">{p.value.toLocaleString()}</span>
+                  <span className="shrink-0 font-mono font-semibold">{p.value.toLocaleString()}</span>
                 </li>
               ))}
               {team.picks.length === 0 && <li className="text-zinc-500">No picks owned</li>}

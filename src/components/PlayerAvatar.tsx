@@ -8,15 +8,17 @@ import { useState } from "react";
  */
 export function PlayerAvatar({
   sleeperId,
-  gsisId,
   name,
   size = 28,
+  phoneSize,
 }: {
   sleeperId?: string | null;
   gsisId?: string | null;
   name: string;
   team?: string | null;
   size?: number;
+  /** Smaller size used on phone-width screens (under 640px). */
+  phoneSize?: number;
 }) {
   const sources = [
     sleeperId ? `https://sleepercdn.com/content/nfl/players/thumb/${sleeperId}.jpg` : null,
@@ -30,12 +32,16 @@ export function PlayerAvatar({
     .join("")
     .toUpperCase();
 
-  const style = { width: size, height: size };
+  // With phoneSize, the .fcf-av class switches between the two sizes via CSS variables.
+  const style = phoneSize
+    ? ({ "--av": `${size}px`, "--av-phone": `${phoneSize}px` } as React.CSSProperties)
+    : { width: size, height: size };
+  const sizeClass = phoneSize ? "fcf-av " : "";
   if (idx >= sources.length) {
     return (
       <span
         style={{ ...style, fontSize: Math.max(9, size * 0.36) }}
-        className="inline-flex shrink-0 items-center justify-center rounded-full bg-zinc-800 font-semibold text-zinc-400"
+        className={`${sizeClass}inline-flex shrink-0 items-center justify-center rounded-full bg-zinc-800 font-semibold text-zinc-400`}
         aria-hidden
       >
         {initials}
@@ -50,7 +56,7 @@ export function PlayerAvatar({
       loading="lazy"
       style={style}
       onError={() => setIdx((i) => i + 1)}
-      className="shrink-0 rounded-full bg-zinc-800 object-cover object-top"
+      className={`${sizeClass}shrink-0 rounded-full bg-zinc-800 object-cover object-top`}
     />
   );
 }

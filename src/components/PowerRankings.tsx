@@ -57,7 +57,7 @@ function valueFor(t: LeagueTeam, key: (typeof COLS)[number]["key"]) {
 
 function RosterDropdown({ team, leagueId, teams }: { team: LeagueTeam; leagueId: string; teams: number }) {
   return (
-    <div className="space-y-4 p-4">
+    <div className="sticky left-0 w-[calc(100vw-2.5rem)] space-y-4 p-3 sm:static sm:w-auto sm:p-4">
       <div className="flex flex-wrap items-center gap-4 text-xs text-zinc-400">
         {Object.values(SLOT_DOT).map((s) => (
           <span key={s.label} className="flex items-center gap-1.5"><span className={`h-2 w-2 rounded-full ${s.cls}`} />{s.label}</span>

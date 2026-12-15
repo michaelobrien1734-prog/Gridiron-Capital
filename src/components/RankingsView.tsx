@@ -208,17 +208,20 @@ function Row({ p, idx, rank, overall, value, maxValue, tierHeader, query }: {
         </td>
         <td className="px-2 py-3 sm:px-3">
           <span className="inline-flex items-center gap-2.5 align-middle sm:gap-4">
-            <PlayerAvatar sleeperId={p.sleeperId} gsisId={p.gsisId} name={p.name} team={p.team} size={52} />
+            <PlayerAvatar sleeperId={p.sleeperId} gsisId={p.gsisId} name={p.name} team={p.team} size={52} phoneSize={40} />
             <span>
-              <Link href={`/player/${p.sleeperId}${query}`} className="text-base font-bold leading-tight text-zinc-50 hover:text-brand-400 sm:text-lg">
+              <Link href={`/player/${p.sleeperId}${query}`} className="line-clamp-2 text-[15px] font-bold leading-tight text-zinc-50 hover:text-brand-400 sm:inline sm:text-lg">
                 {p.name}
               </Link>
-              {p.isRookie && <>{" "}<span className="ml-1 inline-block rounded bg-sky-500/15 px-1 text-xs font-semibold text-sky-300 ring-1 ring-sky-500/30">ROOKIE</span></>}
-              {p.injuryStatus && <>{" "}<span className="ml-1 inline-block rounded bg-red-500/15 px-1 text-xs font-semibold uppercase text-red-300 ring-1 ring-red-500/30">{p.injuryStatus}</span></>}
-              {/* Phones: position and team sit under the name instead of in their own columns. */}
-              <span className="mt-1 flex items-center gap-1.5 text-xs text-zinc-400 sm:hidden">
+              {p.isRookie && <span className="ml-2 hidden rounded bg-sky-500/15 px-1 align-middle text-xs font-semibold text-sky-300 ring-1 ring-sky-500/30 sm:inline-block">ROOKIE</span>}
+              {p.injuryStatus && <span className="ml-2 hidden rounded bg-red-500/15 px-1 align-middle text-xs font-semibold uppercase text-red-300 ring-1 ring-red-500/30 sm:inline-block">{p.injuryStatus}</span>}
+              {/* Phones: position, team and tags sit on one line under the name instead of in their own columns. */}
+              <span className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-zinc-400 sm:hidden">
                 <span className={`fcf-pos fcf-pos-${p.position}`}>{p.position}</span>
                 {team?.abbr ?? p.team ?? "FA"}
+                <span className="text-zinc-600">·</span>{p.age ?? "?"}
+                {p.isRookie && <span className="rounded bg-sky-500/15 px-1 font-semibold text-sky-300 ring-1 ring-sky-500/30">ROOKIE</span>}
+                {p.injuryStatus && <span className="rounded bg-red-500/15 px-1 font-semibold uppercase text-red-300 ring-1 ring-red-500/30">{p.injuryStatus}</span>}
               </span>
             </span>
           </span>
@@ -241,7 +244,7 @@ function Row({ p, idx, rank, overall, value, maxValue, tierHeader, query }: {
         <td className="hidden sm:table-cell px-3 py-3 text-right font-mono text-zinc-300">{p.age ?? "—"}</td>
         <td className="hidden sm:table-cell px-3 py-3 text-right font-mono text-zinc-300">{p.projection.mid[0]?.toFixed(1)}</td>
         <td className="px-3 py-3 text-right">
-          <div className="font-mono text-lg font-bold text-zinc-50">{value.toLocaleString()}</div>
+          <div className="font-mono text-base font-bold text-zinc-50 sm:text-lg">{value.toLocaleString()}</div>
           <div className="ml-auto mt-1.5 h-1.5 w-16 sm:w-28 overflow-hidden rounded-full bg-white/5">
             <div className="h-full rounded-full bg-gradient-to-r from-brand-600 to-amber-300" style={{ width: `${pct}%` }} />
           </div>
